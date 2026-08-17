@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Certified Developer Exam — Study Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #444;
+    --ink-3: #777;
+    --rule: #e0ddd8;
+    --page: #fafaf8;
+    --card: #fff;
+    --accent: #2c5fe6;
+    --accent-bg: #eef2fd;
+    --green: #1a7a4a;
+    --green-bg: #eaf5f0;
+    --amber: #8a5c00;
+    --amber-bg: #fdf5e0;
+    --red: #b52a2a;
+    --red-bg: #fdf0f0;
+    --purple: #5a2db5;
+    --purple-bg: #f2eefb;
+    --teal: #0d7878;
+    --teal-bg: #e6f5f5;
+    --coral: #c04020;
+    --coral-bg: #fdf0ec;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page-wrap { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header { border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+  .exam-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; }
+  .exam-title { font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--ink); }
+  .exam-sub { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+  .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); }
+  .pill.blue { background: var(--accent-bg); color: var(--accent); border-color: #c5d3f8; }
+  .pill.green { background: var(--green-bg); color: var(--green); border-color: #b8dfc9; }
+  .pill.amber { background: var(--amber-bg); color: var(--amber); border-color: #e8d8a0; }
+
+  /* Domain weight bar */
+  .weight-section { margin-bottom: 2rem; }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+  .weight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+  .weight-item { background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+  .weight-name { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 4px; }
+  .weight-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .weight-bar { height: 5px; border-radius: 3px; background: var(--rule); flex: 1; overflow: hidden; }
+  .weight-fill { height: 100%; border-radius: 3px; }
+  .weight-pct { font-size: 12px; font-weight: 600; min-width: 36px; text-align: right; }
+  .hot { color: var(--red); }
+  .weight-item.hot-item { border-color: #f0c0c0; background: #fff8f8; }
+
+  /* Domain cards */
+  .domain { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; margin-bottom: 1.5rem; overflow: hidden; }
+  .domain-header { padding: 1rem 1.25rem; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule); }
+  .domain-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; color: var(--ink-3); min-width: 24px; }
+  .domain-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .domain-name { font-size: 15px; font-weight: 600; color: var(--ink); flex: 1; }
+  .domain-weight-badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 12px; }
+  .domain-body { padding: 1.25rem; }
+
+  /* Two-col layout inside domain */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .col-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+
+  /* Concept list */
+  .concept-list { list-style: none; }
+  .concept-list li { padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.5; }
+  .concept-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .concept-list li strong { font-weight: 600; color: var(--ink); display: block; font-size: 12px; }
+  .concept-list li span { color: var(--ink-2); }
+
+  /* Tips */
+  .tip-list { list-style: none; }
+  .tip-list li { padding: 5px 0 5px 18px; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); line-height: 1.5; position: relative; }
+  .tip-list li:last-child { border-bottom: none; }
+  .tip-list li::before { content: "→"; position: absolute; left: 0; color: var(--ink-3); font-size: 11px; top: 7px; }
+
+  /* Exam focus box */
+  .focus-box { margin-top: 1rem; padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.55; }
+  .focus-box strong { font-weight: 600; display: block; margin-bottom: 2px; }
+
+  /* Color themes per domain */
+  .d1 .domain-icon { background: #eef2fd; } .d1 .domain-weight-badge { background: var(--accent-bg); color: var(--accent); }
+  .d2 .domain-icon { background: #fdf0ec; } .d2 .domain-weight-badge { background: #fde8e0; color: var(--coral); } .d2 .domain-header { background: #fffaf8; }
+  .d3 .domain-icon { background: var(--green-bg); } .d3 .domain-weight-badge { background: var(--green-bg); color: var(--green); }
+  .d4 .domain-icon { background: var(--amber-bg); } .d4 .domain-weight-badge { background: var(--amber-bg); color: var(--amber); }
+  .d5 .domain-icon { background: var(--purple-bg); } .d5 .domain-weight-badge { background: var(--purple-bg); color: var(--purple); }
+  .d6 .domain-icon { background: var(--teal-bg); } .d6 .domain-weight-badge { background: var(--teal-bg); color: var(--teal); }
+  .d7 .domain-icon { background: var(--red-bg); } .d7 .domain-weight-badge { background: var(--red-bg); color: var(--red); }
+  .d8 .domain-icon { background: #f0eefb; } .d8 .domain-weight-badge { background: #f0eefb; color: var(--purple); }
+
+  .focus-box.blue { background: var(--accent-bg); color: #1e3fa0; }
+  .focus-box.coral { background: #fdf0ec; color: var(--coral); }
+  .focus-box.green { background: var(--green-bg); color: var(--green); }
+  .focus-box.amber { background: var(--amber-bg); color: var(--amber); }
+  .focus-box.purple { background: var(--purple-bg); color: var(--purple); }
+  .focus-box.teal { background: var(--teal-bg); color: var(--teal); }
+  .focus-box.red { background: var(--red-bg); color: var(--red); }
+
+  /* HOT badge */
+  .hot-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; background: #fde8e0; color: var(--coral); padding: 2px 7px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff; padding: 0; font-size: 13px; }
+    .domain { break-inside: avoid; page-break-inside: avoid; border: 1px solid #ccc; }
+    .header { border-bottom: 2px solid #000; }
+    .no-print { display: none; }
+  }
+
+  /* Print button */
+  .print-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--ink); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; margin-bottom: 1.5rem; }
+  .print-btn:hover { background: #333; }
+
+  .divider { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+  .footer { text-align: center; font-size: 12px; color: var(--ink-3); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <button class="print-btn no-print" onclick="window.print()">🖨 Print / Save as PDF</button>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="exam-label">Anthropic Certification Program</div>
+        <div class="exam-title">Claude Certified Developer — Foundations</div>
+        <div class="exam-sub">CCDV-F &nbsp;·&nbsp; Complete study guide — all 8 domains</div>
+      </div>
+    </div>
+    <div class="meta-pills">
+      <span class="pill blue">53 questions</span>
+      <span class="pill blue">120 minutes</span>
+      <span class="pill green">Pass: 720 / 1,000</span>
+      <span class="pill amber">$125 per attempt</span>
+      <span class="pill">Results: immediate</span>
+      <span class="pill">Valid: 12 months</span>
+      <span class="pill">Pearson VUE (online or test centre)</span>
+    </div>
+  </div>
+
+  <!-- Domain weight overview -->
+  <div class="weight-section">
+    <div class="section-title">Exam domain weights — study priority</div>
+    <div class="weight-grid">
+      <div class="weight-item hot-item">
+        <div class="weight-name hot">Applications &amp; Integration <span class="hot-badge">⚡ 33%</span></div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:100%;background:#e05030;"></div></div>
+          <div class="weight-pct hot">33.1%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Model Selection &amp; Optimization</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:51%;background:#5a2db5;"></div></div>
+          <div class="weight-pct" style="color:#5a2db5">16.8%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Agents &amp; Workflows</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:44%;background:#2c5fe6;"></div></div>
+          <div class="weight-pct" style="color:#2c5fe6">14.7%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Prompt &amp; Context Engineering</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:33%;background:#0d7878;"></div></div>
+          <div class="weight-pct" style="color:#0d7878">11.0%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Tools &amp; MCPs</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:32%;background:#5a2db5;"></div></div>
+          <div class="weight-pct" style="color:#5a2db5">10.6%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Security &amp; Safety</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:24%;background:#b52a2a;"></div></div>
+          <div class="weight-pct" style="color:#b52a2a">8.1%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Claude Code</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:9%;background:#1a7a4a;"></div></div>
+          <div class="weight-pct" style="color:#1a7a4a">3.1%</div>
+        </div>
+      </div>
+      <div class="weight-item">
+        <div class="weight-name">Eval, Testing &amp; Debugging</div>
+        <div class="weight-bar-wrap">
+          <div class="weight-bar"><div class="weight-fill" style="width:8%;background:#8a5c00;"></div></div>
+          <div class="weight-pct" style="color:#8a5c00">2.6%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- DOMAIN 1 -->
+  <div class="domain d2">
+    <div class="domain-header">
+      <span class="domain-num">D1</span>
+      <div class="domain-icon">🔗</div>
+      <div class="domain-name">Applications &amp; Integration <span class="hot-badge">⚡ MOST IMPORTANT</span></div>
+      <span class="domain-weight-badge">33.1%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>API authentication</strong><span>Use x-api-key header. Never expose API keys client-side. Store in env variables.</span></li>
+            <li><strong>Error types &amp; handling</strong><span>401 = invalid key, 429 = rate limit, 500 = server error, 529 = overloaded. Always retry with exponential backoff on 429/529.</span></li>
+            <li><strong>Rate limits</strong><span>Limits apply per model tier. Implement retry logic. Use exponential backoff — not fixed delays.</span></li>
+            <li><strong>Streaming</strong><span>Set stream: true to receive tokens incrementally. Use server-sent events (SSE). Better UX for long responses.</span></li>
+            <li><strong>Official SDKs</strong><span>Anthropic provides Python and TypeScript/Node.js SDKs. Use these over raw HTTP for production apps.</span></li>
+            <li><strong>Structured outputs / JSON</strong><span>Enforce JSON via system prompt + schema example + few-shot. Use stop_sequences for extra control.</span></li>
+            <li><strong>Files, images &amp; PDFs</strong><span>Pass images as base64 with media_type. Claude can read charts, diagrams, handwriting, screenshots.</span></li>
+            <li><strong>Batch vs real-time</strong><span>Batch API = async, cheaper, no real-time. Real-time API = synchronous. Use batch for bulk processing.</span></li>
+            <li><strong>App architecture</strong><span>Where does Claude sit in your stack? Config should be in env vars, not hardcoded. Separate concerns.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>This domain is 1 in every 3 exam questions — highest priority by far</li>
+            <li>Retry on 429 (rate limit) with exponential backoff — not immediately</li>
+            <li>API keys go in server-side env vars, never in frontend code</li>
+            <li>Streaming uses SSE — the response arrives token by token, not all at once</li>
+            <li>Python SDK: <code>anthropic.Anthropic()</code> · Node SDK: <code>new Anthropic()</code></li>
+            <li>For JSON output: specify schema in system prompt + show example in few-shot</li>
+            <li>Images sent as base64 strings with media_type field (e.g. "image/png")</li>
+            <li>Batch API responses are async — you poll for results, not wait in-line</li>
+            <li>Wrong answer trap: "just ask nicely for JSON" is not reliable — use system prompt</li>
+          </ul>
+          <div class="focus-box coral">
+            <strong>Exam focus</strong>
+            Scenario questions: "API call fails with 429 — what do you do?" / "You need reliable JSON output — which approach is correct?" / "User sees raw tokens streaming — what's the implementation?"
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 2 -->
+  <div class="domain d5">
+    <div class="domain-header">
+      <span class="domain-num">D2</span>
+      <div class="domain-icon">⚖️</div>
+      <div class="domain-name">Model Selection &amp; Optimization</div>
+      <span class="domain-weight-badge">16.8%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>Model tiers</strong><span>Haiku = fastest, cheapest. Sonnet = balanced speed/capability. Opus = most capable, slowest, most expensive.</span></li>
+            <li><strong>When to use which model</strong><span>Haiku: classification, simple Q&amp;A, high-volume tasks. Sonnet: most production tasks. Opus: complex reasoning, nuanced writing.</span></li>
+            <li><strong>Prompt caching</strong><span>Cache repeated prompt prefixes (min 1,024 tokens). Use cache_control: "ephemeral". Reduces cost + latency on repeated calls.</span></li>
+            <li><strong>Extended thinking</strong><span>Claude 3.7+ feature. Adds a "thinking" block before answering. Use budget_tokens to control reasoning depth.</span></li>
+            <li><strong>Cost optimisation</strong><span>Prompt caching for repeated content. Haiku for simple tasks. Batch API for non-urgent bulk work.</span></li>
+            <li><strong>Context window</strong><span>Total budget for input + output. 100K–200K tokens depending on model. Leave room for output in your budget.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Haiku → Sonnet → Opus = cheap/fast → expensive/powerful</li>
+            <li>Prompt caching needs ≥1,024 tokens to cache — mark with cache_control</li>
+            <li>Extended thinking = separate "thinking" content block, controlled by budget_tokens</li>
+            <li>Context window includes EVERYTHING: system prompt + history + doc + response</li>
+            <li>max_tokens caps output only — not total context</li>
+            <li>Cost trap: using Opus for every task when Haiku would do = bad architecture</li>
+            <li>Prompt caching is the right answer for "same large doc sent repeatedly"</li>
+          </ul>
+          <div class="focus-box purple">
+            <strong>Exam focus</strong>
+            "Which model for high-volume cheap classification?" (Haiku) / "How do you reduce cost when sending a large document on every call?" (prompt caching) / "What controls extended thinking depth?" (budget_tokens)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 3 -->
+  <div class="domain d1">
+    <div class="domain-header">
+      <span class="domain-num">D3</span>
+      <div class="domain-icon">🤖</div>
+      <div class="domain-name">Agents &amp; Workflows</div>
+      <span class="domain-weight-badge">14.7%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>Workflow patterns</strong><span>Chaining: output of one call feeds next. Routing: Claude decides which path. Orchestrator-worker: one Claude manages others.</span></li>
+            <li><strong>When workflow beats agent</strong><span>Simple, predictable sequences → use a workflow. Unpredictable, multi-step reasoning → use an agent loop.</span></li>
+            <li><strong>Agent loop</strong><span>Claude reasons → calls tool → gets result → reasons again. Repeats until task is done or limit reached.</span></li>
+            <li><strong>Agent memory</strong><span>In-context (conversation history), external (database), semantic (embeddings). Choose based on what needs to persist.</span></li>
+            <li><strong>Context compaction</strong><span>For long-running agents, summarise older turns to avoid hitting context window limits.</span></li>
+            <li><strong>Multi-agent</strong><span>Multiple Claude instances working together. One orchestrates, others execute sub-tasks in parallel or sequence.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Chaining = fixed sequence. Routing = Claude decides the path. Know the difference.</li>
+            <li>Agent loops can call tools multiple times before returning a final answer</li>
+            <li>Context compaction = summarise old turns to stay within context window</li>
+            <li>Orchestrator-worker = one Claude delegates sub-tasks to other Claude instances</li>
+            <li>Prefer simpler workflow over full agent loop when the task is predictable</li>
+            <li>Memory: in-context is simplest; external DB for persistence across sessions</li>
+          </ul>
+          <div class="focus-box blue">
+            <strong>Exam focus</strong>
+            "Agent keeps running out of context — what's the fix?" (context compaction) / "Which pattern — chaining or routing?" / "When is a simple workflow better than an agent?"
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 4 -->
+  <div class="domain d6">
+    <div class="domain-header">
+      <span class="domain-num">D4</span>
+      <div class="domain-icon">✏️</div>
+      <div class="domain-name">Prompt &amp; Context Engineering</div>
+      <span class="domain-weight-badge">11.0%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>System prompt</strong><span>Highest priority instruction. Sets role, tone, format, and constraints. Applied to every conversation turn.</span></li>
+            <li><strong>Few-shot examples</strong><span>2–5 examples showing input/output pairs. Most reliable way to enforce output format or style.</span></li>
+            <li><strong>XML tags</strong><span>Use &lt;tags&gt; to separate instructions, data, and context clearly. Reduces ambiguity for Claude.</span></li>
+            <li><strong>Chain-of-thought</strong><span>"Think step by step" or "explain your reasoning" before answering. Improves accuracy on complex tasks.</span></li>
+            <li><strong>Prefilling</strong><span>Start Claude's response in the messages array (assistant role) to force a specific beginning, e.g. opening a JSON bracket.</span></li>
+            <li><strong>Long context management</strong><span>Put the most important instructions at the start AND end of long prompts. Key info in the middle gets less attention.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>System prompt &gt; human turn &gt; user — priority order for instructions</li>
+            <li>XML tags prevent Claude from confusing your data with your instructions</li>
+            <li>Few-shot examples beat description alone for format enforcement</li>
+            <li>Prefill: set assistant role message to force output start (e.g. "{")</li>
+            <li>Temperature 0 = deterministic. Higher = creative. Don't change both temp AND top_p.</li>
+            <li>Positive instructions beat negative ones: "be concise" not "don't be verbose"</li>
+            <li>For long docs: repeat key instructions at the start and end</li>
+          </ul>
+          <div class="focus-box teal">
+            <strong>Exam focus</strong>
+            "Most reliable way to enforce JSON format?" (system prompt + few-shot) / "How to separate instructions from user data?" (XML tags) / "How to force Claude to start its answer with a specific word?" (prefilling)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 5 -->
+  <div class="domain d8">
+    <div class="domain-header">
+      <span class="domain-num">D5</span>
+      <div class="domain-icon">🔧</div>
+      <div class="domain-name">Tools &amp; MCPs</div>
+      <span class="domain-weight-badge">10.6%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>Tool definition</strong><span>Define tools with JSON schema: name, description, input_schema with properties and required fields.</span></li>
+            <li><strong>tool_choice</strong><span>auto = Claude decides. any = Claude must use a tool. {type: "tool", name: "X"} = forces specific tool.</span></li>
+            <li><strong>Tool use flow</strong><span>Claude returns tool_use block → you run the tool → return tool_result → Claude continues reasoning.</span></li>
+            <li><strong>Parallel tool calls</strong><span>Claude can call multiple tools in one turn. Run them in parallel in your code, then return all results.</span></li>
+            <li><strong>MCP (Model Context Protocol)</strong><span>Standard protocol for connecting Claude to external tools and data sources. Client-server architecture.</span></li>
+            <li><strong>MCP vs custom tools</strong><span>Custom tools: you define the schema. MCP: standardised protocol for reusable tool servers (e.g. file system, databases, APIs).</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Tool schema must have: name, description, input_schema — description quality matters</li>
+            <li>Claude doesn't run tools — it requests them. YOU run the tool and return the result.</li>
+            <li>tool_choice: "any" forces Claude to always use a tool (not just when it wants to)</li>
+            <li>Parallel tool calls: Claude requests multiple at once — batch them, don't run sequentially</li>
+            <li>MCP = plug-and-play tool integration standard, not specific to one tool</li>
+            <li>A bad tool description = Claude won't know when or how to use it correctly</li>
+          </ul>
+          <div class="focus-box purple">
+            <strong>Exam focus</strong>
+            "Claude calls two tools — how do you handle them?" (parallel, return both results) / "How to force Claude to use a specific tool?" (tool_choice with name) / "What is MCP used for?" (standardised tool integration)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 6 -->
+  <div class="domain d7">
+    <div class="domain-header">
+      <span class="domain-num">D6</span>
+      <div class="domain-icon">🛡️</div>
+      <div class="domain-name">Security &amp; Safety</div>
+      <span class="domain-weight-badge">8.1%</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>Prompt injection</strong><span>Malicious instructions hidden in user input or external data trying to override system prompt. Treat all external data as untrusted.</span></li>
+            <li><strong>Principal hierarchy</strong><span>Anthropic &gt; Operator &gt; User. Each level can only grant permissions up to what they themselves have.</span></li>
+            <li><strong>Hardcoded behaviours</strong><span>Absolute limits that no operator or user can change: CSAM, bioweapons help, undermining AI oversight.</span></li>
+            <li><strong>Softcoded defaults</strong><span>Default behaviours operators can adjust. E.g. safe messaging = on by default, operators can turn off for medical platforms.</span></li>
+            <li><strong>Tool misuse guardrails</strong><span>Validate tool inputs. Don't let Claude call tools with unvalidated user-provided parameters.</span></li>
+            <li><strong>Untrusted input handling</strong><span>Separate user-provided data from instructions using XML tags. Never concatenate user input directly into instructions.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Operators can expand or restrict Claude's defaults — users cannot exceed operator permissions</li>
+            <li>Prompt injection: malicious text in a document trying to hijack Claude's behaviour</li>
+            <li>Fix: use XML tags to isolate untrusted data from instructions</li>
+            <li>Hardcoded = never changes. Softcoded = has a default that can be adjusted.</li>
+            <li>Safe messaging guidelines are ON by default — operators can turn off for clinical platforms</li>
+            <li>Claude should never claim to be human when sincerely asked</li>
+            <li>Jailbreak attempts ("pretend you have no rules") don't work — values are in training, not prompts</li>
+          </ul>
+          <div class="focus-box red">
+            <strong>Exam focus</strong>
+            "User hides instructions in uploaded doc to override system prompt — what is this?" (prompt injection) / "Can operators allow adult content?" (yes, if appropriate platform) / "What can users never override?" (hardcoded behaviours)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 7 -->
+  <div class="domain d3">
+    <div class="domain-header">
+      <span class="domain-num">D7</span>
+      <div class="domain-icon">💻</div>
+      <div class="domain-name">Claude Code</div>
+      <span class="domain-weight-badge">3.1% — low priority</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>What Claude Code is</strong><span>A terminal-based agentic coding tool. Runs in your command line, reads your codebase, writes and edits files.</span></li>
+            <li><strong>CLAUDE.md files</strong><span>Project-level instructions for Claude Code. Place in project root. Tells Claude about conventions, architecture, do's and don'ts.</span></li>
+            <li><strong>Basic commands</strong><span>Run tasks, ask questions, have Claude write or refactor code directly in your repo.</span></li>
+            <li><strong>When to use it</strong><span>Large refactors, boilerplate generation, bug fixing across multiple files, understanding unfamiliar codebases.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Only ~2 questions from this domain — don't over-invest study time</li>
+            <li>CLAUDE.md = project instructions file (like a README for Claude Code)</li>
+            <li>Claude Code reads your actual files — it has real codebase context</li>
+            <li>It's a separate product from the API — not the same as tool use in the API</li>
+          </ul>
+          <div class="focus-box green">
+            <strong>Exam focus</strong>
+            Basic awareness only. Know what CLAUDE.md is and what Claude Code is used for.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMAIN 8 -->
+  <div class="domain d4">
+    <div class="domain-header">
+      <span class="domain-num">D8</span>
+      <div class="domain-icon">🧪</div>
+      <div class="domain-name">Eval, Testing &amp; Debugging</div>
+      <span class="domain-weight-badge">2.6% — lowest priority</span>
+    </div>
+    <div class="domain-body">
+      <div class="two-col">
+        <div>
+          <div class="col-label">Key concepts</div>
+          <ul class="concept-list">
+            <li><strong>Evals</strong><span>Systematic testing of Claude's outputs against expected results. Use labelled datasets and scoring rubrics.</span></li>
+            <li><strong>LLM-as-judge</strong><span>Use Claude to evaluate Claude's outputs — useful for subjective quality checks at scale.</span></li>
+            <li><strong>Debugging failures</strong><span>Check: prompt clarity, examples, temperature, context length, model tier. Isolate variables one at a time.</span></li>
+            <li><strong>Regression testing</strong><span>Re-run evals after any prompt change to catch regressions before they hit production.</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="col-label">What to remember</div>
+          <ul class="tip-list">
+            <li>Only ~1–2 questions from this domain — lowest priority</li>
+            <li>Evals = structured tests, not just manual spot-checking</li>
+            <li>LLM-as-judge: Claude grades Claude — cost-effective for scale</li>
+            <li>Always test prompts after changes — small edits can have big effects</li>
+          </ul>
+          <div class="focus-box amber">
+            <strong>Exam focus</strong>
+            Basic awareness. Know what evals are and why LLM-as-judge is useful.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Quick reference table -->
+  <div class="weight-section">
+    <div class="section-title">Quick reference — parameters</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:#f0ede8;">
+          <th style="text-align:left;padding:8px 10px;border:1px solid var(--rule);font-weight:600;">Parameter</th>
+          <th style="text-align:left;padding:8px 10px;border:1px solid var(--rule);font-weight:600;">What it does</th>
+          <th style="text-align:left;padding:8px 10px;border:1px solid var(--rule);font-weight:600;">Key fact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:7px 10px;border:1px solid var(--rule);">max_tokens</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Maximum output length</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Output only — not total context</td></tr>
+        <tr style="background:#fafaf8;"><td style="padding:7px 10px;border:1px solid var(--rule);">temperature</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Randomness / creativity</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">0 = deterministic, 1 = default. Don't change temp AND top_p together.</td></tr>
+        <tr><td style="padding:7px 10px;border:1px solid var(--rule);">top_p / top_k</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Alternative sampling</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Use one OR the other, not both with temperature</td></tr>
+        <tr style="background:#fafaf8;"><td style="padding:7px 10px;border:1px solid var(--rule);">stop_sequences</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Stop generation at these strings</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Useful for structured outputs</td></tr>
+        <tr><td style="padding:7px 10px;border:1px solid var(--rule);">stream</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Receive tokens incrementally</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Uses server-sent events (SSE)</td></tr>
+        <tr style="background:#fafaf8;"><td style="padding:7px 10px;border:1px solid var(--rule);">tool_choice</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Control when Claude uses tools</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">auto / any / {type:"tool", name:"X"}</td></tr>
+        <tr><td style="padding:7px 10px;border:1px solid var(--rule);">cache_control</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Enable prompt caching</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Min 1,024 tokens. Value: "ephemeral"</td></tr>
+        <tr style="background:#fafaf8;"><td style="padding:7px 10px;border:1px solid var(--rule);">budget_tokens</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Control extended thinking depth</td><td style="padding:7px 10px;border:1px solid var(--rule);color:var(--ink-2);">Claude 3.7+ only</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Study strategy -->
+  <div class="weight-section">
+    <div class="section-title">3-day study strategy</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+      <div style="background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--coral);margin-bottom:6px;">Day 1 — Heaviest domains</div>
+        <ul class="tip-list">
+          <li>Applications &amp; Integration (D1) — API mechanics, errors, streaming, JSON</li>
+          <li>Model Selection (D2) — tiers, prompt caching, extended thinking</li>
+        </ul>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;">Day 2 — Mid-weight domains</div>
+        <ul class="tip-list">
+          <li>Agents &amp; Workflows (D3) — patterns, agent loop, memory</li>
+          <li>Prompt Engineering (D4) — system prompt, few-shot, XML tags</li>
+          <li>Tools &amp; MCPs (D5) — tool schema, tool_choice, MCP basics</li>
+        </ul>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">Day 3 — Light + full mock</div>
+        <ul class="tip-list">
+          <li>Security &amp; Safety (D6) — prompt injection, principal hierarchy</li>
+          <li>Claude Code (D7) &amp; Evals (D8) — 30 min only, low weight</li>
+          <li>Full 50-question timed mock exam</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Claude Certified Developer – Foundations (CCDV-F) &nbsp;·&nbsp; Study guide prepared August 2026 &nbsp;·&nbsp; Based on official Anthropic exam guide v1.0
+  </div>
+
+</div>
+</body>
+</html>
