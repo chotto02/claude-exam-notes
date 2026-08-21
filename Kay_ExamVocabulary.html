@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCDV-F Exam Vocabulary — Kay's Study Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #444;
+    --ink-3: #777;
+    --rule: #e0ddd8;
+    --page: #fafaf8;
+    --card: #fff;
+    --blue: #1e3fa0;
+    --blue-bg: #eef2fd;
+    --green: #1a7a4a;
+    --green-bg: #eaf5f0;
+    --amber: #8a5c00;
+    --amber-bg: #fdf5e0;
+    --red: #b52a2a;
+    --red-bg: #fdf0f0;
+    --purple: #5a2db5;
+    --purple-bg: #f2eefb;
+    --teal: #0d7878;
+    --teal-bg: #e6f5f5;
+    --code-bg: #f4f2ee;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page-wrap { max-width: 860px; margin: 0 auto; }
+
+  /* Print button */
+  .print-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; background: var(--ink); color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; margin-bottom: 1.5rem; }
+  .print-btn:hover { background: #333; }
+
+  /* Header */
+  .header { border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+  .exam-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+  .exam-title { font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .exam-sub { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); }
+  .pill.blue { background: var(--blue-bg); color: var(--blue); border-color: #c5d3f8; }
+
+  /* Section label */
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 2rem 0 1rem; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+
+  /* Vocab card */
+  .vocab-card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; margin-bottom: 12px; overflow: hidden; display: grid; grid-template-columns: 200px 1fr; }
+  @media (max-width: 580px) { .vocab-card { grid-template-columns: 1fr; } }
+
+  .vocab-left { padding: 16px; border-right: 1px solid var(--rule); display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  @media (max-width: 580px) { .vocab-left { border-right: none; border-bottom: 1px solid var(--rule); } }
+
+  .vocab-word { font-size: 17px; font-weight: 700; color: var(--ink); }
+  .vocab-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.04em; text-transform: uppercase; width: fit-content; }
+
+  .vocab-right { padding: 16px; }
+  .vocab-meaning { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .vocab-desc { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin-bottom: 8px; }
+  .vocab-example { background: var(--code-bg); border-left: 3px solid var(--rule); padding: 8px 12px; border-radius: 0; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+  .vocab-example strong { font-weight: 600; color: var(--ink-3); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: #e8e5e0; padding: 1px 5px; border-radius: 3px; }
+
+  /* Quick ref table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 12px; background: #f0ede8; border: 1px solid var(--rule); font-weight: 600; font-size: 12px; }
+  td { padding: 8px 12px; border: 1px solid var(--rule); color: var(--ink-2); vertical-align: top; }
+  tr:nth-child(even) td { background: #fafaf8; }
+  td:first-child { font-weight: 600; color: var(--ink); width: 140px; }
+
+  /* Colour themes */
+  .t-blue { background: var(--blue-bg); color: var(--blue); }
+  .t-green { background: var(--green-bg); color: var(--green); }
+  .t-amber { background: var(--amber-bg); color: var(--amber); }
+  .t-red { background: var(--red-bg); color: var(--red); }
+  .t-purple { background: var(--purple-bg); color: var(--purple); }
+  .t-teal { background: var(--teal-bg); color: var(--teal); }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+  /* Footer */
+  .footer { text-align: center; font-size: 11px; color: var(--ink-3); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+
+  @media print {
+    body { background: #fff; padding: 0; font-size: 12px; }
+    .print-btn { display: none; }
+    .vocab-card { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+
+  <div class="header">
+    <div class="exam-label">CCDV-F Exam Prep · Kay's Study Notes</div>
+    <div class="exam-title">Exam Vocabulary — Plain English Meanings</div>
+    <div class="exam-sub">11 key terms used across exam questions and documentation</div>
+    <div class="pills">
+      <span class="pill blue">11 words</span>
+      <span class="pill">API concepts</span>
+      <span class="pill">Agent concepts</span>
+      <span class="pill">Security concepts</span>
+    </div>
+  </div>
+
+  <div class="section-label">Full vocabulary list with examples</div>
+
+  <!-- DEPRECATED -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Deprecated</div>
+      <span class="vocab-tag t-red">API</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Outdated — no longer recommended, will be removed</div>
+      <div class="vocab-desc">Something that still works but has been replaced by something better. You should stop using it and switch to the newer version before it gets removed entirely.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        The <code>/v1/complete</code> endpoint is deprecated — use <code>/v1/messages</code> instead. The old SDK method <code>anthropic.complete()</code> is deprecated — use <code>client.messages.create()</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- DESTRUCTIVE -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Destructive</div>
+      <span class="vocab-tag t-red">Agents</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Permanently destroys or damages — cannot be undone</div>
+      <div class="vocab-desc">An action that causes permanent damage or loss with no easy way to reverse it. In agentic contexts, destructive actions are the biggest risk because mistakes are irreversible.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        Deleting a database, sending a mass email, dropping a table — all destructive actions. Claude agents should prefer reversible actions over destructive ones, and use PreToolUse hooks to block them.
+      </div>
+    </div>
+  </div>
+
+  <!-- DETERMINISTIC -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Deterministic</div>
+      <span class="vocab-tag t-blue">API</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Same input always produces the same output — no randomness</div>
+      <div class="vocab-desc">Completely predictable and repeatable. Like a calculator — press 2+2 a thousand times, always get 4. No surprises, no variation.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        Setting <code>temperature: 0</code> makes Claude deterministic — the same prompt will produce the same response every time. Best for legal formatting, data extraction, classification tasks.
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVEYS -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Conveys</div>
+      <span class="vocab-tag t-green">Prompt</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Successfully communicates or expresses something</div>
+      <div class="vocab-desc">To pass information, meaning or a feeling to someone in a way they understand. More than just saying something — it means the message actually gets through clearly.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Few-shot examples convey the exact pattern" = examples successfully communicate the precise tone and format to Claude. Prose instructions convey the idea loosely — examples convey it precisely.
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPATHETIC -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Empathetic</div>
+      <span class="vocab-tag t-teal">Prompt</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Understanding and sharing someone else's feelings</div>
+      <div class="vocab-desc">Showing genuine care and understanding for how another person feels. Not just solving their problem — but making them feel heard and understood first.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "A support-reply task needs a specific empathetic tone" = the reply must acknowledge the customer's feelings before explaining the issue or offering a solution. Best conveyed via few-shot examples.
+      </div>
+    </div>
+  </div>
+
+  <!-- PROSE -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Prose</div>
+      <span class="vocab-tag t-green">Prompt</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Normal written language — sentences and paragraphs</div>
+      <div class="vocab-desc">Ordinary written text, as opposed to bullet points, code, tables or poetry. When documentation says "prose instructions" it means instructions written as normal sentences.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Prose instructions keep approximating loosely" = writing instructions as sentences gives Claude a rough idea but not exact precision. Use few-shot examples when prose instructions aren't precise enough.
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETENESS -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Completeness</div>
+      <span class="vocab-tag t-amber">Agents</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Fully finished — nothing missing, all required parts present</div>
+      <div class="vocab-desc">The state of having everything that is required. A complete response has all required fields. An incomplete response is missing something it should have.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Validate the response for completeness" = check that all required JSON fields are present (e.g. severity, finding, file, line). If any field is missing, re-prompt Claude with the specific error.
+      </div>
+    </div>
+  </div>
+
+  <!-- HARNESS -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Harness</div>
+      <span class="vocab-tag t-purple">General</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Use or take advantage of something effectively</div>
+      <div class="vocab-desc">To control and use a powerful capability for your own purpose. Like a horse harness — you attach it to direct the horse's power toward where you want to go.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Harness Claude's capabilities for your app" = use Claude's abilities effectively and purposefully in your application. "Harness extended thinking" = use the thinking feature to your advantage on complex tasks.
+      </div>
+    </div>
+  </div>
+
+  <!-- REDACT -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Redact</div>
+      <span class="vocab-tag t-red">Security</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Hide or black out sensitive information before sharing</div>
+      <div class="vocab-desc">Replace private or sensitive data with masked versions before showing or sending it. The original still exists safely — but what others see has the sensitive parts removed or hidden.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Redact PII before sending to Claude" = replace SSN <code>123-45-6789</code> with <code>XXX-XX-6789</code>, credit cards with <code>XXXX-XXXX-XXXX-1234</code>. Redact BEFORE sending — filtering the response afterward is too late.
+      </div>
+    </div>
+  </div>
+
+  <!-- EMITS -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Emits</div>
+      <span class="vocab-tag t-blue">API</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Outputs, produces or sends out something</div>
+      <div class="vocab-desc">When a system or function gives out a result, signal or response. Interchangeable with "outputs" or "produces" in most technical contexts.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "The agent emits findings missing the severity field" = the agent outputs/produces JSON findings that don't have the severity field. "Claude emits a tool_use block" = Claude outputs a tool call in its response.
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAUSIBLE -->
+  <div class="vocab-card">
+    <div class="vocab-left">
+      <div class="vocab-word">Plausible</div>
+      <span class="vocab-tag t-amber">Model</span>
+    </div>
+    <div class="vocab-right">
+      <div class="vocab-meaning">Seems believable or reasonable — but may not actually be true</div>
+      <div class="vocab-desc">Something that sounds convincing and could be true — but isn't necessarily correct. The danger is that plausible-sounding wrong answers are harder to spot than obviously wrong ones.</div>
+      <div class="vocab-example">
+        <strong>Exam context</strong>
+        "Claude may generate plausible but incorrect facts" = Claude can produce answers that sound completely believable but are factually wrong. This is called hallucination. Claude is calibrated to express uncertainty rather than state plausible guesses as facts.
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Quick reference table -->
+  <div class="section-label">Quick reference — exam day cheat sheet</div>
+
+  <table>
+    <tr>
+      <th>Word</th>
+      <th>One-line meaning</th>
+      <th>Exam trigger phrase</th>
+    </tr>
+    <tr>
+      <td>Deprecated</td>
+      <td>Outdated — stop using it, switch to newer version</td>
+      <td>"use /v1/complete" or "anthropic.complete()"</td>
+    </tr>
+    <tr>
+      <td>Destructive</td>
+      <td>Permanently destroys — cannot undo</td>
+      <td>"irreversible action", "DROP TABLE", "delete file"</td>
+    </tr>
+    <tr>
+      <td>Deterministic</td>
+      <td>Same input = same output, always</td>
+      <td>"temperature: 0", "reproducible output"</td>
+    </tr>
+    <tr>
+      <td>Conveys</td>
+      <td>Successfully communicates</td>
+      <td>"conveys the exact pattern" = few-shot examples</td>
+    </tr>
+    <tr>
+      <td>Empathetic</td>
+      <td>Understanding someone's feelings</td>
+      <td>"empathetic tone" = acknowledge feeling first</td>
+    </tr>
+    <tr>
+      <td>Prose</td>
+      <td>Normal written sentences</td>
+      <td>"prose instructions" = written description, not examples</td>
+    </tr>
+    <tr>
+      <td>Completeness</td>
+      <td>Nothing missing — all fields present</td>
+      <td>"validate completeness" = check all required fields</td>
+    </tr>
+    <tr>
+      <td>Harness</td>
+      <td>Use effectively / put to work</td>
+      <td>"harness capabilities" = use a feature purposefully</td>
+    </tr>
+    <tr>
+      <td>Redact</td>
+      <td>Hide/mask sensitive info before sharing</td>
+      <td>"redact PII" = mask SSN, credit cards before sending</td>
+    </tr>
+    <tr>
+      <td>Emits</td>
+      <td>Outputs or produces</td>
+      <td>"agent emits" = agent outputs/returns</td>
+    </tr>
+    <tr>
+      <td>Plausible</td>
+      <td>Sounds believable but may be wrong</td>
+      <td>"plausible but incorrect" = hallucination</td>
+    </tr>
+  </table>
+
+  <div class="footer">
+    Claude Certified Developer – Foundations (CCDV-F) · Kay's Exam Vocabulary Notes · August 2026<br>
+    11 key terms · Upload to github.com/chotto02/claude-exam-notes
+  </div>
+
+</div>
+</body>
+</html>
