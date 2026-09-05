@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ryan's 华文词语 Master</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+  :root {
+    --red: #C0392B;
+    --red-light: #E74C3C;
+    --gold: #F39C12;
+    --gold-light: #FEF9E7;
+    --ink: #1a1a2e;
+    --ink-mid: #2c3e50;
+    --paper: #FDFAF5;
+    --paper2: #F5F0E8;
+    --green: #27AE60;
+    --blue: #2980B9;
+    --purple: #8E44AD;
+    --grey: #95a5a6;
+    --card-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  /* Header */
+  .header { background: var(--red); color: white; padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
+  .header h1 { font-size: 1.4rem; font-weight: 700; }
+  .header .subtitle { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+  .header .progress-badge { margin-left: auto; background: rgba(255,255,255,0.2); border-radius: 20px; padding: 6px 14px; font-size: 0.85rem; white-space: nowrap; }
+
+  /* Tab nav */
+  .level-tabs { display: flex; background: var(--ink); overflow-x: auto; }
+  .level-tab { padding: 12px 20px; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.9rem; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .level-tab.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(255,255,255,0.05); }
+  .level-tab:hover:not(.active) { color: white; }
+
+  .category-tabs { display: flex; background: var(--paper2); border-bottom: 1px solid #ddd; overflow-x: auto; padding: 0 12px; gap: 4px; }
+  .cat-tab { padding: 10px 14px; color: var(--ink-mid); cursor: pointer; font-size: 0.82rem; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .cat-tab.active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+
+  /* Mode selector */
+  .mode-bar { display: flex; gap: 8px; padding: 12px 16px; background: white; border-bottom: 1px solid #eee; overflow-x: auto; }
+  .mode-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid var(--paper2); background: var(--paper2); cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--ink-mid); transition: all 0.2s; white-space: nowrap; }
+  .mode-btn.active { background: var(--red); border-color: var(--red); color: white; }
+
+  /* Main content area */
+  .content { padding: 16px; max-width: 900px; margin: 0 auto; }
+
+  /* === FLASHCARD MODE === */
+  .flashcard-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .fc-nav { display: flex; align-items: center; gap: 16px; }
+  .fc-counter { font-size: 0.9rem; color: var(--grey); }
+  .card-scene { width: 100%; max-width: 480px; height: 280px; perspective: 1000px; cursor: pointer; }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s ease; }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-shadow: var(--card-shadow); }
+  .card-front { background: linear-gradient(135deg, var(--red) 0%, #922B21 100%); color: white; }
+  .card-back { background: white; transform: rotateY(180deg); border: 2px solid var(--paper2); }
+  .card-char { font-size: 3.2rem; font-weight: 700; letter-spacing: 4px; margin-bottom: 8px; }
+  .card-pinyin { font-size: 1rem; opacity: 0.85; margin-bottom: 4px; }
+  .card-peiword { font-size: 0.9rem; opacity: 0.7; }
+  .card-hint { font-size: 0.75rem; opacity: 0.6; margin-top: 16px; }
+  .card-back-eng { font-size: 1.6rem; font-weight: 700; color: var(--red); margin-bottom: 12px; }
+  .card-back-example { font-size: 0.95rem; color: var(--ink-mid); text-align: center; line-height: 1.6; }
+  .card-back-pinyin { font-size: 0.85rem; color: var(--grey); margin-bottom: 8px; }
+  .fc-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .btn { padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+  .btn-red { background: var(--red); color: white; } .btn-red:hover { background: var(--red-light); }
+  .btn-green { background: var(--green); color: white; } .btn-green:hover { opacity: 0.9; }
+  .btn-blue { background: var(--blue); color: white; } .btn-blue:hover { opacity: 0.9; }
+  .btn-grey { background: var(--paper2); color: var(--ink); border: 1px solid #ccc; } .btn-grey:hover { background: #e0d8cc; }
+  .btn-gold { background: var(--gold); color: white; } .btn-gold:hover { opacity: 0.9; }
+  .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+  .btn-icon { width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .speaking { animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* === READ MODE === */
+  .read-list { display: flex; flex-direction: column; gap: 10px; }
+  .read-item { background: white; border-radius: var(--radius); padding: 14px 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); display: flex; align-items: flex-start; gap: 14px; cursor: pointer; transition: box-shadow 0.2s; border-left: 4px solid transparent; }
+  .read-item:hover { box-shadow: var(--card-shadow); }
+  .read-item.active-read { border-left-color: var(--red); background: #FFF5F5; }
+  .read-num { font-size: 0.75rem; color: var(--grey); font-weight: 700; min-width: 24px; margin-top: 2px; }
+  .read-char { font-size: 1.5rem; font-weight: 700; color: var(--red); min-width: 60px; }
+  .read-details { flex: 1; }
+  .read-pinyin { font-size: 0.8rem; color: var(--grey); }
+  .read-eng { font-size: 1rem; font-weight: 600; color: var(--ink); }
+  .read-example { font-size: 0.85rem; color: var(--ink-mid); margin-top: 4px; line-height: 1.5; }
+  .read-peiword { font-size: 0.78rem; color: var(--blue); margin-top: 2px; }
+  .read-speak-btn { background: var(--paper2); border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 1rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .autoread-bar { background: var(--gold-light); border: 1px solid var(--gold); border-radius: var(--radius); padding: 12px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .speed-select { padding: 6px 10px; border-radius: 6px; border: 1px solid #ccc; font-size: 0.85rem; }
+
+  /* === MCQ MODE === */
+  .mcq-wrap { max-width: 520px; margin: 0 auto; }
+  .mcq-question { background: linear-gradient(135deg, var(--ink) 0%, var(--ink-mid) 100%); color: white; border-radius: var(--radius); padding: 28px; text-align: center; margin-bottom: 20px; }
+  .mcq-char { font-size: 3rem; font-weight: 700; letter-spacing: 6px; }
+  .mcq-pinyin { font-size: 1rem; opacity: 0.75; margin-top: 6px; }
+  .mcq-qtype { font-size: 0.78rem; opacity: 0.6; margin-top: 4px; }
+  .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .mcq-opt { padding: 14px; border-radius: 10px; border: 2px solid var(--paper2); background: white; cursor: pointer; font-size: 0.95rem; text-align: center; transition: all 0.2s; font-weight: 500; }
+  .mcq-opt:hover:not(.disabled) { border-color: var(--blue); background: #EBF5FB; }
+  .mcq-opt.correct { background: #D5F5E3; border-color: var(--green); color: var(--green); }
+  .mcq-opt.wrong { background: #FADBD8; border-color: var(--red); color: var(--red); }
+  .mcq-opt.disabled { cursor: default; }
+  .mcq-feedback { text-align: center; padding: 12px; border-radius: 10px; font-weight: 600; margin-bottom: 12px; }
+  .mcq-feedback.good { background: #D5F5E3; color: var(--green); }
+  .mcq-feedback.bad { background: #FADBD8; color: var(--red); }
+  .mcq-score { display: flex; gap: 20px; justify-content: center; font-size: 0.9rem; color: var(--grey); margin-bottom: 12px; }
+  .mcq-score span { font-weight: 700; }
+  .score-correct { color: var(--green); }
+  .score-wrong { color: var(--red); }
+  .mcq-speak-btn { background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; color: white; margin-top: 8px; }
+
+  /* === WRITE MODE === */
+  .write-wrap { max-width: 600px; margin: 0 auto; }
+  .write-prompt { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--card-shadow); margin-bottom: 16px; text-align: center; }
+  .write-hint { font-size: 0.9rem; color: var(--grey); margin-bottom: 8px; }
+  .write-eng { font-size: 1.5rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .write-pinyin { font-size: 0.9rem; color: var(--blue); margin-bottom: 4px; }
+  .write-example-hint { font-size: 0.85rem; color: var(--ink-mid); }
+  .write-input { width: 100%; padding: 14px; font-size: 1.8rem; border: 2px solid #ddd; border-radius: 10px; text-align: center; margin-bottom: 12px; font-family: 'Microsoft YaHei', sans-serif; letter-spacing: 4px; }
+  .write-input:focus { outline: none; border-color: var(--red); }
+  .write-result { text-align: center; padding: 14px; border-radius: 10px; font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+  .write-result.good { background: #D5F5E3; color: var(--green); }
+  .write-result.bad { background: #FADBD8; color: var(--red); }
+  .write-result.bad .correct-ans { font-size: 1.4rem; margin-top: 6px; color: var(--ink); }
+  .stroke-hint { background: var(--paper2); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; color: var(--ink-mid); margin-bottom: 10px; line-height: 1.6; }
+  canvas { border: 2px dashed #ccc; border-radius: 10px; display: block; margin: 0 auto 12px; touch-action: none; }
+  .canvas-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+
+  /* Stats */
+  .stats-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .stat-chip { background: white; border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; border: 1px solid #eee; }
+  .stat-chip strong { color: var(--red); }
+
+  /* Progress bar */
+  .progress-wrap { background: #eee; border-radius: 10px; height: 6px; margin-bottom: 16px; }
+  .progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width 0.4s; }
+
+  /* Misc */
+  .tag-extra { font-size: 0.65rem; background: var(--gold); color: white; padding: 1px 5px; border-radius: 4px; vertical-align: middle; margin-left: 4px; }
+  .tag-adv { font-size: 0.65rem; background: var(--purple); color: white; padding: 1px 5px; border-radius: 4px; vertical-align: middle; margin-left: 4px; }
+  .shuffle-label { font-size: 0.78rem; color: var(--grey); }
+
+  @media(max-width:500px) {
+    .mcq-options { grid-template-columns: 1fr; }
+    .card-char { font-size: 2.4rem; }
+    .header h1 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div style="font-size:1.6rem;">📖</div>
+  </div>
+  <div>
+    <h1>Ryan's 华文词语 Master</h1>
+    <div class="subtitle">Primary 4 · 5 · 6 — PSLE 2026 Prep</div>
+  </div>
+  <div class="progress-badge" id="globalProgress">0 / 0 mastered</div>
+</div>
+
+<div class="level-tabs" id="levelTabs"></div>
+<div class="category-tabs" id="categoryTabs"></div>
+<div class="mode-bar">
+  <button class="mode-btn active" onclick="setMode('flashcard')">🃏 Flashcard</button>
+  <button class="mode-btn" onclick="setMode('read')">📢 Read Aloud</button>
+  <button class="mode-btn" onclick="setMode('mcq')">🎯 Quiz (MCQ)</button>
+  <button class="mode-btn" onclick="setMode('write')">✏️ Writing</button>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 16px;background:#f9f5ef;border-bottom:1px solid #e8e0d4;flex-wrap:wrap;">
+  <span style="font-size:0.8rem;color:#666;white-space:nowrap;">🔊 Voice:</span>
+  <div id="voicePickerWrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span style="font-size:0.78rem;color:var(--grey)">Loading voices…</span>
+  </div>
+  <button onclick="speak('你好，欢迎使用华文词语学习系统！')" style="padding:4px 12px;border-radius:6px;border:1px solid #ccc;background:white;cursor:pointer;font-size:0.78rem;">▶ Test Voice</button>
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<script>
+// ============================================================
+// VOCAB DATA — P6 complete from PDF, P5/P4 representative set
+// ============================================================
+const VOCAB = {
+  P6: {
+    label: '小六 P6',
+    categories: [
+      {
+        id: 'p6-l1', label: '第一课《加油！加油！》',
+        words: [
+          { char:'克服', pinyin:'kè fú', peiword:'克服困难', eng:'Overcome', example:'我一定要克服困难，完成任务。' },
+          { char:'锻炼', pinyin:'duàn liàn', peiword:'锻炼身体', eng:'Train', example:'他常常积极锻炼身体。' },
+          { char:'测验', pinyin:'cè yàn', peiword:'学段测验', eng:'Test', example:'最近不仅作业多，而且测验也多。' },
+          { char:'压力', pinyin:'yā lì', peiword:'战胜压力', eng:'Stress', example:'相信你一定能战胜压力。' },
+          { char:'严格', pinyin:'yán gé', peiword:'要求严格', eng:'Strict', example:'他总是严格要求自己，学习十分努力。' },
+          { char:'勤奋', pinyin:'qín fèn', peiword:'勤奋学习', eng:'Hardworking', example:'我要勤奋学习，争取考到好成绩。' },
+          { char:'懒惰', pinyin:'lǎn duò', peiword:'不再懒惰', eng:'Lazy', example:'他最讨厌懒惰的人。' },
+          { char:'计划', pinyin:'jì huà', peiword:'复习计划', eng:'Plan', example:'一开学，老师就要我们制定学习计划。' },
+          { char:'临时', pinyin:'lín shí', peiword:'临时抱佛脚', eng:'At the last minute', example:'他总是平时不烧香，临时抱佛脚。' },
+          { char:'勇敢', pinyin:'yǒng gǎn', peiword:'勇敢面对', eng:'Brave', example:'我们要勇敢面对压力，做最好的自己。' },
+          { char:'复习', pinyin:'fù xí', peiword:'复习功课', eng:'Review', example:'我每天回家都要复习功课。' },
+          { char:'托起', pinyin:'tuō qǐ', peiword:'用力托起', eng:'Hold up', example:'他用力地托起那块石头。' },
+          { char:'鲜艳', pinyin:'xiān yàn', peiword:'颜色鲜艳', eng:'Vibrant', example:'这件衣服的颜色十分鲜艳。' },
+          { char:'景色', pinyin:'jǐng sè', peiword:'景色优美', eng:'Scenery', example:'公园的景色很美丽。' },
+          { char:'吸引', pinyin:'xī yǐn', peiword:'深深吸引', eng:'Attract', example:'这本书太有趣了，深深地吸引了我。' },
+          { char:'滴进', pinyin:'dī jìn', peiword:'滴进石缝', eng:'Drip into', example:'这些雨水滴进了石缝里。' },
+          { char:'埋', pinyin:'mái', peiword:'埋在土里', eng:'Bury', example:'大树的根深埋在土里。' },
+          { char:'狂风', pinyin:'kuáng fēng', peiword:'一阵狂风', eng:'Gale', example:'一阵狂风过后，树叶纷纷落了下来。' },
+          { char:'暴雨', pinyin:'bào yǔ', peiword:'暴雨倾盆', eng:'Storm', example:'天空乌云密布，很快下起了狂风暴雨。' },
+          { char:'榜样', pinyin:'bǎng yàng', peiword:'好榜样', eng:'Role model', example:'他是我学习的好榜样。', extra:true },
+          { char:'疑问', pinyin:'yí wèn', peiword:'充满疑问', eng:'Doubt', example:'我的脑海里产生了一串串的疑问。', extra:true },
+          { char:'顽强', pinyin:'wán qiáng', peiword:'十分顽强', eng:'Tenacious', example:'小草的生命力十分顽强。', extra:true },
+          { char:'恶劣', pinyin:'è liè', peiword:'环境恶劣', eng:'Harsh', example:'不管环境多么恶劣，小花依然勇敢、坚强地活着。', extra:true },
+          { char:'打动', pinyin:'dǎ dòng', peiword:'打动人心', eng:'Move (heart)', example:'我被妈妈的话深深地打动了。', extra:true },
+          { char:'柔弱', pinyin:'róu ruò', peiword:'外表柔弱', eng:'Delicate', example:'她的外表柔弱，内心却十分坚强。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l2', label: '第二课《祖孙情》',
+        words: [
+          { char:'祖孙', pinyin:'zǔ sūn', peiword:'祖孙俩', eng:'Grandparent and grandchild', example:'大家都说我和爷爷祖孙俩的感情很深厚。' },
+          { char:'牵', pinyin:'qiān', peiword:'手牵手', eng:'Hold hands', example:'我们手牵手，一起跳舞。' },
+          { char:'促进', pinyin:'cù jìn', peiword:'促进团结', eng:'Promote', example:'我们要多一些做促进团结的事情。' },
+          { char:'家庭', pinyin:'jiā tíng', peiword:'幸福家庭', eng:'Family', example:'我有一个幸福的大家庭。' },
+          { char:'和谐', pinyin:'hé xié', peiword:'种族和谐', eng:'Harmonious', example:'各个种族之间要彼此尊重，和谐相处。' },
+          { char:'拨打', pinyin:'bō dǎ', peiword:'拨打电话', eng:'Call', example:'你可以拨打电话，询问这个课程的详情。' },
+          { char:'了解', pinyin:'liǎo jiě', peiword:'了解详情', eng:'Understand', example:'他是我最好的朋友，对我十分了解。' },
+          { char:'有趣', pinyin:'yǒu qù', peiword:'活动有趣', eng:'Interesting', example:'这个传统游戏真的是很有趣哦！' },
+          { char:'智能手机', pinyin:'zhì néng shǒu jī', peiword:'', eng:'Smartphone', example:'爸爸给我买了一部新的智能手机。' },
+          { char:'闯关', pinyin:'chuǎng guān', peiword:'闯关游戏', eng:'Challenge (game)', example:'我和他常常一起玩闯关游戏。' },
+          { char:'贴心', pinyin:'tiē xīn', peiword:'贴心关怀', eng:'Thoughtful', example:'妈妈说姐姐是她的贴心小宝贝。' },
+          { char:'共同', pinyin:'gòng tóng', peiword:'共同进步', eng:'Together', example:'我们共同阅读这本有趣的故事书。' },
+          { char:'陪(伴)', pinyin:'péi', peiword:'', eng:'Accompany', example:'每个周末，我都会陪奶奶去巴刹买菜。' },
+          { char:'倾斜', pinyin:'qīng xié', peiword:'雨伞倾斜', eng:'Tilt', example:'每当下雨的时候，爷爷总是把雨伞朝我这边倾斜。' },
+          { char:'迅速', pinyin:'xùn sù', peiword:'迅速离开', eng:'Rapidly', example:'一接到她住院的消息，我就迅速赶了过去。' },
+          { char:'笑眯眯', pinyin:'xiào mī mī', peiword:'', eng:'Smile', example:'奶奶笑眯眯地看着我，一言不发。' },
+          { char:'回忆', pinyin:'huí yì', peiword:'美好回忆', eng:'Memories', example:'这本相册为我增添了许多美好的回忆。' },
+          { char:'发扬', pinyin:'fā yáng', peiword:'发扬美德', eng:'Carry forward', example:'我们要将传统美德发扬光大。', extra:true },
+          { char:'经验', pinyin:'jīng yàn', peiword:'分享经验', eng:'Experience', example:'爷爷总是和我分享他小时候的故事。', extra:true },
+          { char:'无限', pinyin:'wú xiàn', peiword:'无限温情', eng:'Endless', example:'这个饭盒代表了妈妈对我的无限温情。', extra:true },
+          { char:'基础', pinyin:'jī chǔ', peiword:'基础课程', eng:'Fundamental', example:'这个口语初级班教的全是基础课程。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l3', label: '第三课《美食小侦探》',
+        words: [
+          { char:'清蒸', pinyin:'qīng zhēng', peiword:'清蒸鱼', eng:'Steamed', example:'妈妈喜欢吃清蒸鱼。' },
+          { char:'脆', pinyin:'cuì', peiword:'香脆可口', eng:'Crispy', example:'这只脆皮烤鸭味道鲜美。' },
+          { char:'煎', pinyin:'jiān', peiword:'一盘煎蛋', eng:'Pan-fry', example:'那是一家印度煎饼店。' },
+          { char:'炸鸡', pinyin:'zhá jī', peiword:'炸鸡翅', eng:'Fried Chicken', example:'我家附近新开了一家炸鸡店。' },
+          { char:'烧烤', pinyin:'shāo kǎo', peiword:'烧烤食物', eng:'Grill', example:'今天的晚餐有你爱吃的烧烤食物。' },
+          { char:'豆苗', pinyin:'dòu miáo', peiword:'清炒豆苗', eng:'Bean seedling', example:'你知道豆苗是怎么来的吗？' },
+          { char:'赠送', pinyin:'zèng sòng', peiword:'赠送礼物', eng:'Give away', example:'这家店正在搞促销活动，赠送很多礼物。' },
+          { char:'咸菜', pinyin:'xián cài', peiword:'咸菜鸭汤', eng:'Salted vegetable', example:'这里有许多炖汤，其中有咸菜鸭汤。' },
+          { char:'粥', pinyin:'zhōu', peiword:'皮蛋瘦肉粥', eng:'Porridge', example:'弟弟喜欢吃皮蛋瘦肉粥。' },
+          { char:'一盘', pinyin:'yī pán', peiword:'一盘炒饭', eng:'Measure word', example:'我今天的午餐是一盘炒饭。' },
+          { char:'果汁', pinyin:'guǒ zhī', peiword:'一杯果汁', eng:'Juice', example:'我喜欢喝新鲜果汁。' },
+          { char:'瘦', pinyin:'shòu', peiword:'身体瘦弱', eng:'Thin', example:'别看她身材瘦小，却热爱运动。' },
+          { char:'米粒', pinyin:'mǐ lì', peiword:'小小米粒', eng:'Rice grains', example:'我们要爱惜粮食，不要浪费米粒。' },
+          { char:'模仿', pinyin:'mó fǎng', peiword:'纷纷模仿', eng:'Imitate', example:'大家纷纷模仿他的穿衣风格。' },
+          { char:'例如', pinyin:'lì rú', peiword:'', eng:'For example', example:'新加坡有很多名胜，例如圣淘沙、滨海湾等。' },
+          { char:'中毒', pinyin:'zhòng dú', peiword:'食物中毒', eng:'Poisoning', example:'使用银筷子可以检验出食物是否有毒。' },
+          { char:'财主', pinyin:'cái zhǔ', peiword:'一个财主', eng:'A rich man', example:'这个村子里住着一个恶毒的财主。' },
+          { char:'争夺', pinyin:'zhēng duó', peiword:'争夺财产', eng:'Fight over', example:'他们三兄弟为了争夺财产，争吵不休。' },
+          { char:'彼此', pinyin:'bǐ cǐ', peiword:'彼此伤害', eng:'Each other', example:'我们彼此帮助，共建和谐社会。' },
+          { char:'折断', pinyin:'zhé duàn', peiword:'折断筷子', eng:'Break off', example:'他们不费吹灰之力就把筷子折断了。' },
+          { char:'智慧', pinyin:'zhì huì', peiword:'充满智慧', eng:'Intelligence', example:'这位老人无所不知，充满了智慧。' },
+          { char:'伟大', pinyin:'wěi dà', peiword:'伟大发明', eng:'Great', example:'指南针是一项伟大的发明。' },
+          { char:'团结', pinyin:'tuán jié', peiword:'团结力量大', eng:'Unity', example:'爸爸告诉我团结起来力量大。', extra:true },
+          { char:'熟练', pinyin:'shú liàn', peiword:'手法熟练', eng:'Skilled', example:'由于经常练习，他早就熟练掌握了打字的技巧。', extra:true },
+          { char:'硬', pinyin:'yìng', peiword:'坚硬如铁', eng:'Hard', example:'这张桌子十分坚硬。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l4', label: '第四课《宝贵的礼物》',
+        words: [
+          { char:'珍珠', pinyin:'zhēn zhū', peiword:'一串珍珠', eng:'Pearl', example:'这些天然珍珠来自深海，十分宝贵。' },
+          { char:'项链', pinyin:'xiàng liàn', peiword:'一条项链', eng:'Necklace', example:'妈妈生日时，我送她一条珍珠项链。' },
+          { char:'价钱', pinyin:'jià qián', peiword:'价钱很贵', eng:'Price', example:'这家店的日用品价钱不贵。' },
+          { char:'送货', pinyin:'sòng huò', peiword:'送货上门', eng:'Delivery', example:'这些物品你只要上网订购，就有人送货上门。' },
+          { char:'便宜', pinyin:'pián yí', peiword:'价钱便宜', eng:'Affordable', example:'这家的鸡饭比别家的便宜。' },
+          { char:'质量', pinyin:'zhì liàng', peiword:'质量好', eng:'Quality', example:'大家都说这种运动鞋的质量好。' },
+          { char:'销售', pinyin:'xiāo shòu', peiword:'销售冠军', eng:'Sell', example:'叔叔是这家公司的销售经理。' },
+          { char:'损坏', pinyin:'sǔn huài', peiword:'损坏公物', eng:'Damage', example:'如果你损坏了公物，一定要赔钱。' },
+          { char:'修理', pinyin:'xiū lǐ', peiword:'免费修理', eng:'Repair', example:'林爷爷常常免费为大家修理脚车。' },
+          { char:'一套', pinyin:'yī tào', peiword:'一套服装', eng:'A suit of', example:'妈妈给哥哥买了一套新衣服。' },
+          { char:'匆匆', pinyin:'cōng cōng', peiword:'匆匆离开', eng:'Hurriedly', example:'他接了一通电话后，就匆匆离开了。' },
+          { char:'弯腰', pinyin:'wān yāo', peiword:'弯腰行礼', eng:'Bow', example:'美华每次见到老师，都要弯腰行礼。' },
+          { char:'打扰', pinyin:'dǎ rǎo', peiword:'打扰别人', eng:'Disturb', example:'我们不该在别人学习的时候去打扰他。' },
+          { char:'慈祥', pinyin:'cí xiáng', peiword:'满脸慈祥', eng:'Kindly', example:'我有一位慈祥的母亲。' },
+          { char:'表示', pinyin:'biǎo shì', peiword:'表示感谢', eng:'Express', example:'妈妈向乐于助人的警察表示感谢。' },
+          { char:'反而', pinyin:'fǎn ér', peiword:'', eng:'Instead', example:'弟弟做错事，妈妈不但没有骂他，反而原谅了他。' },
+          { char:'慌张', pinyin:'huāng zhāng', peiword:'神色慌张', eng:'Flustered', example:'小偷一见到警察，就神色慌张地逃走了。', extra:true },
+          { char:'脸色', pinyin:'liǎn sè', peiword:'脸色苍白', eng:'Facial expression', example:'看她脸色苍白，一定是生病了。', extra:true },
+          { char:'保安', pinyin:'bǎo ān', peiword:'保安人员', eng:'Security guard', example:'叔叔是这家商场的保安人员。', extra:true },
+          { char:'改过自新', pinyin:'gǎi guò zì xīn', peiword:'', eng:'Turn over a new leaf', example:'警察给了小偷一个改过自新的机会。', extra:true },
+          { char:'逛街', pinyin:'guàng jiē', peiword:'喜欢逛街', eng:'Shopping', example:'妈妈常常和阿姨一起去逛街。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l5', label: '第五课《小故事，大道理》',
+        words: [
+          { char:'选择', pinyin:'xuǎn zé', peiword:'正确选择', eng:'Choose', example:'妈妈让我自己选择喜欢的故事书。' },
+          { char:'讲述', pinyin:'jiǎng shù', peiword:'讲述时间', eng:'Narrate', example:'爷爷给我们讲述了他小时候的故事。' },
+          { char:'呈现', pinyin:'chéng xiàn', peiword:'呈现方式', eng:'Present', example:'这次她会为大家呈现什么节目呢？' },
+          { char:'方式', pinyin:'fāng shì', peiword:'答题方式', eng:'Way/Method', example:'他用自己的方式对待朋友。' },
+          { char:'创意', pinyin:'chuàng yì', peiword:'富有创意', eng:'Creative', example:'这幅图画富有创意，得到了大家的称赞。' },
+          { char:'表达', pinyin:'biǎo dá', peiword:'表达能力', eng:'Express', example:'我要努力提高自己的口语表达能力。' },
+          { char:'肥皂泡', pinyin:'féi zào pào', peiword:'', eng:'Soap bubble', example:'只要把肥皂泡在杯子里，就可以吹出肥皂泡了。' },
+          { char:'垃圾', pinyin:'lā jī', peiword:'乱扔垃圾', eng:'Rubbish', example:'乱扔垃圾是没有公德心的表现。' },
+          { char:'贪财', pinyin:'tān cái', peiword:'十分贪财', eng:'Greedy', example:'这个财主十分贪财。' },
+          { char:'砸碎', pinyin:'zá suì', peiword:'把钟砸碎', eng:'Smash', example:'他不自量力，想把钟砸碎。' },
+          { char:'铁锤', pinyin:'tiě chuí', peiword:'一把铁锤', eng:'Hammer', example:'这个铁锤十分沉重。' },
+          { char:'捂耳盗铃', pinyin:'wǔ ěr dào líng', peiword:'', eng:'Deceive oneself', example:'我们不能捂耳盗铃，自己欺骗自己。' },
+          { char:'糟糕', pinyin:'zāo gāo', peiword:'很糟糕', eng:'Terrible', example:'糟糕！我忘了学听写了。' },
+          { char:'逃走', pinyin:'táo zǒu', peiword:'连忙逃走', eng:'Run away', example:'小偷一看到警察，连忙就逃走了。' },
+          { char:'刻舟求剑', pinyin:'kè hōu qiú jiàn', peiword:'', eng:'Rigid thinking', example:'《刻舟求剑》的故事告诉我们随着情况的改变，解决问题的方法也要改变。', extra:true },
+          { char:'培养', pinyin:'péi yǎng', peiword:'培养兴趣', eng:'Cultivate', example:'从小时候开始，妈妈就培养我对音乐的兴趣。', extra:true },
+        ]
+      },
+      {
+        id: 'p6-l6', label: '第六课《精彩三国》',
+        words: [
+          { char:'对抗', pinyin:'duì kàng', peiword:'对抗敌人', eng:'Rival against', example:'我们联合起来，共同对抗强大的对手。' },
+          { char:'忠诚', pinyin:'zhōng chéng', peiword:'忠诚卫士', eng:'Loyal', example:'战士们对国家无限忠诚。' },
+          { char:'杰出', pinyin:'jié chū', peiword:'表现杰出', eng:'Outstanding', example:'李白是一位杰出的诗人。' },
+          { char:'品德', pinyin:'pǐn dé', peiword:'品德优秀', eng:'Moral character', example:'勤劳节俭是我国历来就有的传统美德。' },
+          { char:'英俊', pinyin:'yīng jùn', peiword:'英俊帅气', eng:'Handsome', example:'他不仅英俊帅气，文武双全。' },
+          { char:'妒忌', pinyin:'dù jì', peiword:'妒忌别人', eng:'Jealous', example:'他的才华引来了别人的妒忌。' },
+          { char:'箭', pinyin:'jiàn', peiword:'草船借箭', eng:'Arrow', example:'"草船借箭"指借他人的力量，达到自己的目的。' },
+          { char:'甘愿', pinyin:'gān yuàn', peiword:'甘愿受罚', eng:'Willing', example:'我做错了事，甘愿受罚。' },
+          { char:'建议', pinyin:'jiàn yì', peiword:'提出建议', eng:'Suggestion', example:'公司经理采纳了他的建议。' },
+          { char:'足够', pinyin:'zú gòu', peiword:'粮草足够', eng:'Enough', example:'他们准备了足够的食物度过寒冷的冬天。' },
+          { char:'拖延', pinyin:'tuō yán', peiword:'拖延时间', eng:'Delay', example:'当天的功课要当天完成，不要拖延。' },
+          { char:'定罪', pinyin:'dìng zuì', peiword:'当面定罪', eng:'Declare guilty', example:'违反军令状的人会被定罪。' },
+          { char:'必须', pinyin:'bì xū', peiword:'', eng:'Must', example:'这项任务必须在三天内完成。' },
+          { char:'雾', pinyin:'wù', peiword:'浓雾一片', eng:'Fog', example:'江上起了大雾，什么也看不清楚。' },
+          { char:'射', pinyin:'shè', peiword:'用力射击', eng:'Shoot', example:'士兵一起对着船射击。' },
+          { char:'佩服', pinyin:'pèi fú', peiword:'', eng:'Admire', example:'他机智过人，令人佩服。' },
+          { char:'一言为定', pinyin:'yī yán wéi dìng', peiword:'', eng:'Promise', example:'我们一言为定，约好下午在图书馆见面。', extra:true },
+          { char:'继续', pinyin:'jì xù', peiword:'继续努力', eng:'Continue', example:'我要继续努力，争取更好的成绩。', extra:true },
+          { char:'模糊', pinyin:'mó hu', peiword:'一片模糊', eng:'Dim', example:'我的眼前一片模糊，眼泪忍不住掉了下来。', extra:true },
+          { char:'埋伏', pinyin:'mái fú', peiword:'中了埋伏', eng:'Ambush', example:'他中了对方的埋伏，大呼上当了。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l7', label: '第七课《新加坡的过去和现在》',
+        words: [
+          { char:'幅', pinyin:'fú', peiword:'一幅图画', eng:'Measure word (art)', example:'这幅图画画的是一个公园。' },
+          { char:'赚钱', pinyin:'zhuàn qián', peiword:'赚钱养家', eng:'Earn money', example:'为了赚钱养家，他每天早出晚归，十分辛苦。' },
+          { char:'气氛', pinyin:'qì fēn', peiword:'气氛热烈', eng:'Atmosphere', example:'新年到了，到处充满了欢乐的气氛。' },
+          { char:'大厦', pinyin:'dà shà', peiword:'高楼大厦', eng:'High-rise building', example:'这个城市有许多高楼大厦，十分繁华。' },
+          { char:'贡献', pinyin:'gòng xiàn', peiword:'做出贡献', eng:'Contribution', example:'他决心努力学习，长大为社会做出贡献。' },
+          { char:'政府', pinyin:'zhèng fǔ', peiword:'政府部门', eng:'Government', example:'姐姐在政府部门工作，是一名公务员。' },
+          { char:'巧妙', pinyin:'qiǎo miào', peiword:'巧妙结合', eng:'Cleverly', example:'这幅壁画的画面和周围的环境巧妙地结合在一起。' },
+          { char:'走廊', pinyin:'zǒu láng', peiword:'一条走廊', eng:'Corridor', example:'这条走廊走到头，就是我们的课室。' },
+          { char:'消失', pinyin:'xiāo shī', peiword:'消失不见', eng:'Disappear', example:'以前的许多行业，现在已经消失了。' },
+          { char:'扁担', pinyin:'biǎn dan', peiword:'一根扁担', eng:'Shoulder pole', example:'以前人们用扁担来挑东西。' },
+          { char:'厕所', pinyin:'cè suǒ', peiword:'一间厕所', eng:'Toilet', example:'以前的厕所十分简陋。' },
+          { char:'骑楼', pinyin:'qí lóu', peiword:'骑楼下', eng:'Overhang', example:'骑楼是东南亚一带特有的建筑。' },
+          { char:'参与', pinyin:'cān yù', peiword:'一起参与', eng:'Participate', example:'老师要我参与这次的数学竞赛活动。', extra:true },
+          { char:'印象', pinyin:'yìn xiàng', peiword:'印象深刻', eng:'Impression', example:'他出色的表现，给我留下了深刻的印象。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l8', label: '第八课《走遍天下书为伴》',
+        words: [
+          { char:'出版社', pinyin:'chū bǎn shè', peiword:'一家出版社', eng:'Publisher', example:'这家出版社离我家很近。' },
+          { char:'文章', pinyin:'wén zhāng', peiword:'一篇文章', eng:'Essay', example:'这篇文章一点也不难懂。' },
+          { char:'朗读', pinyin:'lǎng dú', peiword:'大声朗读', eng:'Read aloud', example:'老师叫同学们朗读课文。' },
+          { char:'翻译', pinyin:'fān yì', peiword:'翻译短句', eng:'Translate', example:'你能帮我把这句话翻译成华语吗？' },
+          { char:'申请', pinyin:'shēn qǐng', peiword:'申请表格', eng:'Apply', example:'他申请加入读书会。' },
+          { char:'目录', pinyin:'mù lù', peiword:'创建目录', eng:'Content page', example:'我拿到一本书以后，总是先看目录。' },
+          { char:'意义', pinyin:'yì yì', peiword:'意义重大', eng:'Meaningful', example:'这虽然只是小小的礼物，对我却意义重大。' },
+          { char:'熟悉', pinyin:'shú xī', peiword:'十分熟悉', eng:'Familiar', example:'我对从小生活的地方十分熟悉。' },
+          { char:'贫穷', pinyin:'pín qióng', peiword:'家境贫穷', eng:'Poor', example:'他的家境十分贫穷。' },
+          { char:'担忧', pinyin:'dān yōu', peiword:'十分担忧', eng:'Worry', example:'弟弟很晚都没有回家，妈妈十分担忧。' },
+          { char:'寻找', pinyin:'xún zhǎo', peiword:'四处寻找', eng:'Find', example:'我的钱包不见了，我四处寻找。' },
+          { char:'招牌', pinyin:'zhāo pái', peiword:'一块招牌', eng:'Signboard', example:'这家酒楼的招牌从十几年前一直沿用到现在。' },
+          { char:'打败', pinyin:'dǎ bài', peiword:'打败对手', eng:'Defeat', example:'这次的校际篮球赛，6甲班打败了6乙班。' },
+          { char:'介绍', pinyin:'jiè shào', peiword:'人物介绍', eng:'Introduce', example:'今天，老师向我们介绍了一位新同学。' },
+          { char:'全神贯注', pinyin:'quán shén guàn zhù', peiword:'', eng:'Concentrate', example:'大家全神贯注地听老师讲课。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l9', label: '第九课《拥抱未来》',
+        words: [
+          { char:'技术', pinyin:'jì shù', peiword:'技术问题', eng:'Technology', example:'他是这家工厂的技术工人。' },
+          { char:'搜索', pinyin:'sōu suǒ', peiword:'仔细搜索', eng:'Search', example:'她常常上网搜索自己喜欢的物品。' },
+          { char:'堵塞', pinyin:'dǔ sè', peiword:'交通堵塞', eng:'Congestion', example:'这条道路狭窄，时常发生交通堵塞。' },
+          { char:'航行', pinyin:'háng xíng', peiword:'轮船航行', eng:'Sail', example:'这艘巨大的邮轮航行在广阔的大海上。' },
+          { char:'幻想', pinyin:'huàn xiǎng', peiword:'突发幻想', eng:'Fantasize', example:'她对未来充满了幻想。' },
+          { char:'能源', pinyin:'néng yuán', peiword:'绿色能源', eng:'Energy', example:'我们要节约能源。' },
+          { char:'温度', pinyin:'wēn dù', peiword:'调节温度', eng:'Temperature', example:'绿色植物可以调节大自然的温度。' },
+          { char:'烦恼', pinyin:'fán nǎo', peiword:'不再烦恼', eng:'Annoyance', example:'妈妈不再为哥哥逃学的事而烦恼。' },
+          { char:'厉害', pinyin:'lì hai', peiword:'十分厉害', eng:'Terrific', example:'她在算数方面很厉害！' },
+          { char:'考虑', pinyin:'kǎo lǜ', peiword:'认真考虑', eng:'Consider', example:'我会认真考虑你的建议。' },
+          { char:'膨胀', pinyin:'zhàng', peiword:'热胀冷缩', eng:'Bloated', example:'塑料袋在空气中膨胀了起来。' },
+          { char:'玻璃窗', pinyin:'bō li chuāng', peiword:'一扇玻璃窗', eng:'Glass window', example:'雨点敲打在玻璃窗上，发出"啪嗒啪嗒"的声音。' },
+          { char:'垂头丧气', pinyin:'chuí tóu sàng qì', peiword:'', eng:'Dejected', example:'他垂头丧气地走在回家的路上。', adv:true },
+        ]
+      },
+      {
+        id: 'p6-l10', label: '第十课《再见，亲爱的伙伴》',
+        words: [
+          { char:'毕业', pinyin:'bì yè', peiword:'毕业典礼', eng:'Graduate', example:'我们很快就要毕业了。' },
+          { char:'诚恳', pinyin:'chéng kěn', peiword:'态度诚恳', eng:'Sincere', example:'我诚恳地向他致谢。' },
+          { char:'邀请', pinyin:'yāo qǐng', peiword:'发出邀请', eng:'Invite', example:'学校邀请家长参加这次的活动。' },
+          { char:'见证', pinyin:'jiàn zhèng', peiword:'见证历史', eng:'Witness', example:'我们一起见证了孩子们的成长。' },
+          { char:'仪式', pinyin:'yí shì', peiword:'颁奖仪式', eng:'Ceremony', example:'学长的宣誓仪式在下周二举行。' },
+          { char:'独奏', pinyin:'dú zòu', peiword:'钢琴独奏', eng:'Solo', example:'林老师为大家表演古筝独奏。' },
+          { char:'朗诵', pinyin:'lǎng sòng', peiword:'大声朗诵', eng:'Recite', example:'妹妹为大家朗诵了一首儿歌。' },
+          { char:'提醒', pinyin:'tí xǐng', peiword:'善意提醒', eng:'Remind', example:'老师提醒同学们交功课。' },
+          { char:'服务', pinyin:'fú wù', peiword:'服务大众', eng:'Service', example:'这家公司的服务一流。' },
+          { char:'关键', pinyin:'guān jiàn', peiword:'关键一步', eng:'Crucial', example:'只要抓住了关键，任何难题都难不倒我们。' },
+          { char:'悲伤', pinyin:'bēi shāng', peiword:'悲伤难过', eng:'Sadness', example:'我们不要为离别而悲伤。' },
+          { char:'盼望', pinyin:'pàn wàng', peiword:'盼望已久', eng:'Look forward to', example:'我盼望着学校假期的来临。' },
+          { char:'依依不舍', pinyin:'yī yī bù shě', peiword:'', eng:'Unwilling to part', example:'我们依依不舍地告别。', extra:true },
+          { char:'坚持到底', pinyin:'jiān chí dào dǐ', peiword:'', eng:'Hold on to the end', example:'只要我们坚持到底，前途就一片光明。', extra:true },
+          { char:'彻底', pinyin:'chè dǐ', peiword:'彻底改正', eng:'Thorough', example:'他彻底改正了之前所犯的错误。', adv:true },
+        ]
+      }
+    ]
+  },
+  P5: {
+    label: '小五 P5',
+    categories: [
+      {
+        id: 'p5-l1', label: '第一课',
+        words: [
+          { char:'热闹', pinyin:'rè nào', peiword:'非常热闹', eng:'Lively', example:'节日的街道上非常热闹。' },
+          { char:'感动', pinyin:'gǎn dòng', peiword:'十分感动', eng:'Moved/Touched', example:'他的话让我十分感动。' },
+          { char:'努力', pinyin:'nǔ lì', peiword:'努力学习', eng:'Work hard', example:'我要努力学习，考取好成绩。' },
+          { char:'帮助', pinyin:'bāng zhù', peiword:'帮助别人', eng:'Help', example:'我们应该帮助有需要的人。' },
+          { char:'快乐', pinyin:'kuài lè', peiword:'快乐生活', eng:'Happy', example:'我们要快乐地生活。' },
+          { char:'环境', pinyin:'huán jìng', peiword:'保护环境', eng:'Environment', example:'我们要保护环境，爱护大自然。' },
+          { char:'认真', pinyin:'rèn zhēn', peiword:'认真学习', eng:'Serious', example:'他认真学习，成绩优秀。' },
+          { char:'合作', pinyin:'hé zuò', peiword:'团队合作', eng:'Cooperate', example:'我们要学会团队合作。' },
+        ]
+      },
+      {
+        id: 'p5-l2', label: '第二课',
+        words: [
+          { char:'整洁', pinyin:'zhěng jié', peiword:'保持整洁', eng:'Neat', example:'我们要保持教室整洁。' },
+          { char:'负责', pinyin:'fù zé', peiword:'认真负责', eng:'Responsible', example:'他做事认真负责。' },
+          { char:'尊重', pinyin:'zūn zhòng', peiword:'互相尊重', eng:'Respect', example:'我们要互相尊重。' },
+          { char:'欣赏', pinyin:'xīn shǎng', peiword:'欣赏风景', eng:'Appreciate', example:'我喜欢欣赏大自然的风景。' },
+          { char:'进步', pinyin:'jìn bù', peiword:'不断进步', eng:'Progress', example:'我们要不断努力，争取进步。' },
+          { char:'温暖', pinyin:'wēn nuǎn', peiword:'温暖的心', eng:'Warm', example:'他的笑容让人感到温暖。' },
+          { char:'分享', pinyin:'fēn xiǎng', peiword:'分享快乐', eng:'Share', example:'快乐是需要分享的。' },
+          { char:'鼓励', pinyin:'gǔ lì', peiword:'互相鼓励', eng:'Encourage', example:'老师常常鼓励我们要勇敢。' },
+        ]
+      },
+      {
+        id: 'p5-l3', label: '第三课',
+        words: [
+          { char:'活泼', pinyin:'huó pō', peiword:'活泼可爱', eng:'Lively/Active', example:'她是一个活泼可爱的小女孩。' },
+          { char:'聪明', pinyin:'cōng míng', peiword:'聪明伶俐', eng:'Smart', example:'他是一个聪明伶俐的学生。' },
+          { char:'勇气', pinyin:'yǒng qì', peiword:'充满勇气', eng:'Courage', example:'面对困难，我们需要充满勇气。' },
+          { char:'坚强', pinyin:'jiān qiáng', peiword:'坚强勇敢', eng:'Strong', example:'我们要坚强地面对困难。' },
+          { char:'机会', pinyin:'jī huì', peiword:'把握机会', eng:'Opportunity', example:'我们要好好把握学习的机会。' },
+          { char:'成功', pinyin:'chéng gōng', peiword:'走向成功', eng:'Success', example:'努力学习是走向成功的关键。' },
+          { char:'失败', pinyin:'shī bài', peiword:'面对失败', eng:'Failure', example:'失败是成功之母。' },
+          { char:'珍惜', pinyin:'zhēn xī', peiword:'珍惜时间', eng:'Cherish', example:'我们要珍惜每一分每一秒。' },
+        ]
+      }
+    ]
+  },
+  P4: {
+    label: '小四 P4',
+    categories: [
+      {
+        id: 'p4-l1', label: '第一课',
+        words: [
+          { char:'美丽', pinyin:'měi lì', peiword:'美丽的花', eng:'Beautiful', example:'这朵花非常美丽。' },
+          { char:'高兴', pinyin:'gāo xìng', peiword:'非常高兴', eng:'Happy', example:'收到礼物，我非常高兴。' },
+          { char:'担心', pinyin:'dān xīn', peiword:'十分担心', eng:'Worry', example:'妈妈十分担心我的安全。' },
+          { char:'害怕', pinyin:'hài pà', peiword:'感到害怕', eng:'Afraid', example:'他在黑暗中感到害怕。' },
+          { char:'聪明', pinyin:'cōng míng', peiword:'非常聪明', eng:'Smart', example:'他非常聪明，学什么都很快。' },
+          { char:'安静', pinyin:'ān jìng', peiword:'保持安静', eng:'Quiet', example:'图书馆要保持安静。' },
+          { char:'开心', pinyin:'kāi xīn', peiword:'十分开心', eng:'Joyful', example:'今天我十分开心！' },
+          { char:'伤心', pinyin:'shāng xīn', peiword:'非常伤心', eng:'Sad', example:'他找不到妈妈，非常伤心。' },
+        ]
+      },
+      {
+        id: 'p4-l2', label: '第二课',
+        words: [
+          { char:'干净', pinyin:'gān jìng', peiword:'保持干净', eng:'Clean', example:'我们要保持环境干净。' },
+          { char:'特别', pinyin:'tè bié', peiword:'特别喜欢', eng:'Special', example:'我特别喜欢吃妈妈做的饭。' },
+          { char:'可爱', pinyin:'kě ài', peiword:'非常可爱', eng:'Cute', example:'这只小猫非常可爱。' },
+          { char:'认识', pinyin:'rèn shí', peiword:'互相认识', eng:'Know', example:'我想认识更多的朋友。' },
+          { char:'喜欢', pinyin:'xǐ huān', peiword:'非常喜欢', eng:'Like', example:'我非常喜欢踢足球。' },
+          { char:'朋友', pinyin:'péng yǒu', peiword:'好朋友', eng:'Friend', example:'他是我最好的朋友。' },
+          { char:'学习', pinyin:'xué xí', peiword:'努力学习', eng:'Study', example:'我们要努力学习。' },
+          { char:'快乐', pinyin:'kuài lè', peiword:'非常快乐', eng:'Happy', example:'我和朋友们在一起非常快乐。' },
+        ]
+      },
+      {
+        id: 'p4-l3', label: '第三课',
+        words: [
+          { char:'风景', pinyin:'fēng jǐng', peiword:'美丽风景', eng:'Scenery', example:'公园里的风景非常美丽。' },
+          { char:'旅行', pinyin:'lǚ xíng', peiword:'出去旅行', eng:'Travel', example:'我喜欢和家人一起出去旅行。' },
+          { char:'难忘', pinyin:'nán wàng', peiword:'难忘的事', eng:'Unforgettable', example:'这是一件难忘的事情。' },
+          { char:'回家', pinyin:'huí jiā', peiword:'平安回家', eng:'Go home', example:'放学后，我要平安回家。' },
+          { char:'节日', pinyin:'jié rì', peiword:'传统节日', eng:'Festival', example:'春节是中国的传统节日。' },
+          { char:'礼物', pinyin:'lǐ wù', peiword:'送礼物', eng:'Gift', example:'我送了妈妈一份礼物。' },
+          { char:'家人', pinyin:'jiā rén', peiword:'爱护家人', eng:'Family', example:'我非常爱护家人。' },
+          { char:'欢乐', pinyin:'huān lè', peiword:'充满欢乐', eng:'Joyful', example:'节日里充满了欢乐。' },
+        ]
+      }
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentLevel = 'P6';
+let currentCatId = 'all';
+let currentMode = 'flashcard';
+let currentWords = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcShuffle = false;
+let mcqScore = { correct: 0, wrong: 0, total: 0 };
+let mcqAnswered = false;
+let mcqCorrectIdx = 0;
+let readIndex = -1;
+let autoReadTimer = null;
+let autoReadRunning = false;
+let masteredSet = JSON.parse(localStorage.getItem('mastered') || '{}');
+let writeIndex = 0;
+let writeShowAnswer = false;
+let speechSynth = window.speechSynthesis;
+let isSpeaking = false;
+let fcShuffleOrder = [];
+let selectedVoice = null;
+let availableZhVoices = [];
+
+// Voice priority list — prefer Simplified Chinese / zh-CN; fall back to zh-TW, then any zh
+const VOICE_PRIORITY = [
+  v => v.lang === 'zh-CN' && v.name.includes('Simplified'),
+  v => v.lang === 'zh-CN' && v.name.includes('Microsoft'),
+  v => v.lang === 'zh-CN' && v.name.includes('Google'),
+  v => v.lang === 'zh-CN',
+  v => v.lang === 'zh-SG',
+  v => v.lang.startsWith('zh'),
+];
+
+function loadVoices() {
+  const all = speechSynth.getVoices();
+  availableZhVoices = all.filter(v => v.lang && v.lang.startsWith('zh'));
+  if (!availableZhVoices.length) { selectedVoice = null; return; }
+  // Pick best available by priority
+  if (!selectedVoice) {
+    for (const test of VOICE_PRIORITY) {
+      const match = availableZhVoices.find(test);
+      if (match) { selectedVoice = match; break; }
+    }
+    if (!selectedVoice) selectedVoice = availableZhVoices[0];
+  }
+  // Refresh header voice picker
+  const wrap = document.getElementById('voicePickerWrap');
+  if (wrap) {
+    wrap.innerHTML = voicePickerHTML();
+  }
+  // Refresh any inline voice picker in mode content
+  const sel = document.getElementById('voicePicker');
+  if (sel) populateVoicePicker(sel);
+}
+
+function populateVoicePicker(sel) {
+  sel.innerHTML = '';
+  availableZhVoices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = v.name + ' (' + v.lang + ')';
+    if (selectedVoice && v.name === selectedVoice.name) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function voicePickerHTML() {
+  if (!availableZhVoices.length) return '<span style="font-size:0.78rem;color:var(--grey)">No Chinese voice found on this device</span>';
+  let opts = availableZhVoices.map((v, i) => `<option value="${i}"${selectedVoice && v.name===selectedVoice.name?' selected':''}>${v.name} (${v.lang})</option>`).join('');
+  return `<select id="voicePicker" style="padding:5px 8px;border-radius:6px;border:1px solid #ccc;font-size:0.8rem;max-width:220px" onchange="changeVoice(this.value)">
+    ${opts}
+  </select>`;
+}
+
+function changeVoice(idx) {
+  selectedVoice = availableZhVoices[parseInt(idx)];
+}
+
+// Load voices — Chrome loads async, Safari/Firefox load sync
+speechSynth.onvoiceschanged = loadVoices;
+loadVoices(); // for browsers that load synchronously
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  buildLevelTabs();
+  buildCategoryTabs();
+  updateCurrentWords();
+  renderMode();
+  updateGlobalProgress();
+}
+
+function buildLevelTabs() {
+  const el = document.getElementById('levelTabs');
+  el.innerHTML = '';
+  Object.keys(VOCAB).forEach(lv => {
+    const t = document.createElement('div');
+    t.className = 'level-tab' + (lv === currentLevel ? ' active' : '');
+    t.textContent = VOCAB[lv].label;
+    t.onclick = () => { currentLevel = lv; currentCatId = 'all'; fcIndex = 0; fcFlipped = false; buildLevelTabs(); buildCategoryTabs(); updateCurrentWords(); renderMode(); };
+    el.appendChild(t);
+  });
+}
+
+function buildCategoryTabs() {
+  const el = document.getElementById('categoryTabs');
+  el.innerHTML = '';
+  const allTab = document.createElement('div');
+  allTab.className = 'cat-tab' + (currentCatId === 'all' ? ' active' : '');
+  allTab.textContent = '全部词语';
+  allTab.onclick = () => setCat('all');
+  el.appendChild(allTab);
+  VOCAB[currentLevel].categories.forEach(cat => {
+    const t = document.createElement('div');
+    t.className = 'cat-tab' + (cat.id === currentCatId ? ' active' : '');
+    t.textContent = cat.label;
+    t.onclick = () => setCat(cat.id);
+    el.appendChild(t);
+  });
+}
+
+function setCat(id) {
+  currentCatId = id;
+  fcIndex = 0; fcFlipped = false;
+  buildCategoryTabs();
+  updateCurrentWords();
+  renderMode();
+}
+
+function updateCurrentWords() {
+  if (currentCatId === 'all') {
+    currentWords = VOCAB[currentLevel].categories.flatMap(c => c.words);
+  } else {
+    const cat = VOCAB[currentLevel].categories.find(c => c.id === currentCatId);
+    currentWords = cat ? cat.words : [];
+  }
+  if (fcShuffle) {
+    fcShuffleOrder = shuffle([...Array(currentWords.length).keys()]);
+  } else {
+    fcShuffleOrder = [...Array(currentWords.length).keys()];
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function setMode(m) {
+  currentMode = m;
+  stopAutoRead();
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.mode-btn').forEach(b => { if (b.textContent.toLowerCase().includes(m === 'flashcard' ? 'flash' : m === 'read' ? 'read' : m === 'mcq' ? 'quiz' : 'writ')) b.classList.add('active'); });
+  if (m === 'mcq') { mcqScore = { correct: 0, wrong: 0, total: 0 }; }
+  renderMode();
+}
+
+// ============================================================
+// SPEAK — uses best available Simplified Chinese voice
+// ============================================================
+function speak(text, _lang, rate) {
+  if (!speechSynth) return;
+  speechSynth.cancel();
+  // Retry voice load if not yet available (async Chrome)
+  if (!selectedVoice) loadVoices();
+  const u = new SpeechSynthesisUtterance(text);
+  if (selectedVoice) u.voice = selectedVoice;
+  u.lang = selectedVoice ? selectedVoice.lang : 'zh-CN';
+  u.rate = rate || 0.85;
+  speechSynth.speak(u);
+}
+
+function speakWord(w, rate) {
+  speak(w.char + '。' + (w.peiword ? w.peiword + '。' : '') + w.example, null, rate || 0.85);
+}
+
+// ============================================================
+// FLASHCARD MODE
+// ============================================================
+function getWordAtIndex(i) {
+  return currentWords[fcShuffleOrder[i]];
+}
+
+function masteredKey(w) { return currentLevel + ':' + w.char; }
+function toggleMastered(w) {
+  const k = masteredKey(w);
+  if (masteredSet[k]) delete masteredSet[k]; else masteredSet[k] = true;
+  localStorage.setItem('mastered', JSON.stringify(masteredSet));
+  updateGlobalProgress();
+  renderFlashcard(false); // refresh UI without re-speaking
+}
+function updateGlobalProgress() {
+  const total = Object.values(VOCAB).flatMap(v => v.categories.flatMap(c => c.words)).length;
+  const done = Object.keys(masteredSet).length;
+  document.getElementById('globalProgress').textContent = done + ' / ' + total + ' mastered';
+}
+
+function renderFlashcard(autoSpeak) {
+  if (!currentWords.length) { document.getElementById('mainContent').innerHTML = '<p style="color:var(--grey);padding:20px;">No words in this category.</p>'; return; }
+  const w = getWordAtIndex(fcIndex);
+  const mastered = masteredSet[masteredKey(w)];
+  const pct = Math.round((fcIndex / currentWords.length) * 100);
+  document.getElementById('mainContent').innerHTML = `
+    <div class="stats-bar">
+      <div class="stat-chip">Total: <strong>${currentWords.length}</strong></div>
+      <div class="stat-chip">Mastered: <strong>${Object.keys(masteredSet).filter(k=>k.startsWith(currentLevel+':')).length}</strong></div>
+      ${mastered ? '<div class="stat-chip" style="background:#D5F5E3;color:var(--green)">✓ Mastered</div>' : ''}
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="flashcard-wrap">
+      <div class="card-scene" onclick="flipCard()">
+        <div class="card-inner${fcFlipped ? ' flipped' : ''}" id="cardInner">
+          <div class="card-face card-front">
+            <div class="card-char">${w.char}</div>
+            <div class="card-pinyin">${w.pinyin}</div>
+            ${w.peiword ? `<div class="card-peiword">${w.peiword}</div>` : ''}
+            ${w.extra ? '<span class="tag-extra">额外</span>' : ''}${w.adv ? '<span class="tag-adv">高华</span>' : ''}
+            <div class="card-hint">👆 Tap to reveal answer</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-char" style="color:var(--red);font-size:2.6rem">${w.char}</div>
+            <div class="card-back-pinyin">${w.pinyin}</div>
+            <div class="card-back-eng">${w.eng}</div>
+            <div class="card-back-example" style="margin-top:8px">${w.example}</div>
+            <div class="card-hint" style="color:var(--grey);margin-top:10px">👆 Tap to go back</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-controls">
+        <button class="btn btn-grey btn-sm" onclick="fcNav(-1)">◀ Prev</button>
+        <span class="fc-counter">${fcIndex + 1} / ${currentWords.length}</span>
+        <button class="btn btn-grey btn-sm" onclick="fcNav(1)">Next ▶</button>
+      </div>
+      <div class="fc-controls">
+        <button class="btn btn-gold btn-sm" onclick="speakCharOnly()">🔊 Hear Again</button>
+        <button class="btn btn-blue btn-sm" onclick="speakWordFC()">🔊 Full Phrase</button>
+        <button class="btn ${mastered ? 'btn-grey' : 'btn-green'} btn-sm" onclick="toggleMastered(currentWords[fcShuffleOrder[fcIndex]])">
+          ${mastered ? '✓ Mastered' : '⭐ Mark Mastered'}
+        </button>
+      </div>
+      <div class="fc-controls">
+        <label class="shuffle-label"><input type="checkbox" ${fcShuffle ? 'checked' : ''} onchange="toggleShuffle(this)"> Shuffle</label>
+      </div>
+    </div>`;
+  // Auto-speak char when front is showing
+  if (autoSpeak && !fcFlipped) {
+    setTimeout(() => speakCharOnly(), 300);
+  }
+}
+
+function speakCharOnly() { speak(getWordAtIndex(fcIndex).char); }
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  // speak char again when flipping back to front
+  renderFlashcard(false);
+  if (!fcFlipped) setTimeout(() => speakCharOnly(), 300);
+}
+
+function fcNav(dir) {
+  fcFlipped = false;
+  fcIndex = (fcIndex + dir + currentWords.length) % currentWords.length;
+  renderFlashcard(true);
+}
+
+function speakWordFC() { speakWord(getWordAtIndex(fcIndex)); }
+function toggleShuffle(cb) {
+  fcShuffle = cb.checked;
+  if (fcShuffle) fcShuffleOrder = shuffle([...Array(currentWords.length).keys()]);
+  else fcShuffleOrder = [...Array(currentWords.length).keys()];
+  fcIndex = 0; renderMode();
+}
+
+// ============================================================
+// READ MODE
+// ============================================================
+function renderRead() {
+  if (!currentWords.length) { document.getElementById('mainContent').innerHTML = '<p>No words.</p>'; return; }
+  let html = `
+    <div class="autoread-bar">
+      <strong>📢 Auto Read</strong>
+      <button class="btn btn-red btn-sm" id="autoBtn" onclick="toggleAutoRead()">▶ Start All</button>
+      <select class="speed-select" id="speedSel"><option value="0.7">Slow</option><option value="0.85" selected>Normal</option><option value="1.1">Fast</option></select>
+      <span style="font-size:0.78rem;color:var(--grey)">Reads: Char → Meaning → Example</span>
+    </div>
+    <div class="read-list" id="readList">`;
+  currentWords.forEach((w, i) => {
+    const ex = w.extra ? '<span class="tag-extra">额外</span>' : '';
+    const adv = w.adv ? '<span class="tag-adv">高华</span>' : '';
+    html += `<div class="read-item${readIndex === i ? ' active-read' : ''}" id="ri${i}">
+      <div class="read-num">${i + 1}</div>
+      <div class="read-char">${w.char}${ex}${adv}</div>
+      <div class="read-details">
+        <div class="read-pinyin">${w.pinyin}</div>
+        <div class="read-peiword">${w.peiword || ''}</div>
+        <div class="read-eng">${w.eng}</div>
+        <div class="read-example">${w.example}</div>
+      </div>
+      <button class="read-speak-btn" onclick="speakOne(${i})">🔊</button>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function speakOne(i) {
+  readIndex = i;
+  document.querySelectorAll('.read-item').forEach((el, idx) => el.classList.toggle('active-read', idx === i));
+  el = document.getElementById('ri' + i);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const w = currentWords[i];
+  const rate = parseFloat(document.getElementById('speedSel')?.value || 0.85);
+  speakWord(w, rate);
+}
+
+function toggleAutoRead() {
+  if (autoReadRunning) { stopAutoRead(); return; }
+  autoReadRunning = true;
+  document.getElementById('autoBtn').textContent = '⏹ Stop';
+  readIndex = 0;
+  autoReadNext();
+}
+
+function autoReadNext() {
+  if (!autoReadRunning || readIndex >= currentWords.length) { stopAutoRead(); return; }
+  const w = currentWords[readIndex];
+  const rate = parseFloat(document.getElementById('speedSel')?.value || 0.85);
+  document.querySelectorAll('.read-item').forEach((el, idx) => el.classList.toggle('active-read', idx === readIndex));
+  const el = document.getElementById('ri' + readIndex);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  speechSynth.cancel();
+  if (!selectedVoice) loadVoices();
+  const text = w.char + '。' + w.eng + '。' + w.example;
+  const u = new SpeechSynthesisUtterance(text);
+  if (selectedVoice) u.voice = selectedVoice;
+  u.lang = selectedVoice ? selectedVoice.lang : 'zh-CN';
+  u.rate = rate;
+  u.onend = () => {
+    readIndex++;
+    if (autoReadRunning) autoReadTimer = setTimeout(autoReadNext, 600);
+  };
+  speechSynth.speak(u);
+}
+
+function stopAutoRead() {
+  autoReadRunning = false;
+  speechSynth.cancel();
+  clearTimeout(autoReadTimer);
+  const btn = document.getElementById('autoBtn');
+  if (btn) btn.textContent = '▶ Start All';
+}
+
+// ============================================================
+// MCQ MODE
+// ============================================================
+let mcqWord = null;
+let mcqOptions = [];
+let mcqType = 'char2eng'; // or eng2char
+
+function renderMCQ() {
+  if (currentWords.length < 4) { document.getElementById('mainContent').innerHTML = '<p style="color:var(--grey);padding:20px;">Need at least 4 words for quiz. Please select "全部词语" or a larger category.</p>'; return; }
+  if (!mcqAnswered) {
+    mcqWord = currentWords[Math.floor(Math.random() * currentWords.length)];
+    mcqType = Math.random() > 0.4 ? 'char2eng' : 'eng2char';
+    // pick 3 wrong answers
+    const others = currentWords.filter(w => w.char !== mcqWord.char);
+    const wrong3 = shuffle(others).slice(0, 3);
+    const allOpts = shuffle([mcqWord, ...wrong3]);
+    mcqOptions = allOpts;
+    mcqCorrectIdx = allOpts.findIndex(o => o.char === mcqWord.char);
+  }
+  const w = mcqWord;
+  const question = mcqType === 'char2eng' ? `<div class="mcq-char">${w.char}</div><div class="mcq-pinyin">${w.pinyin}</div><div class="mcq-qtype">Choose the correct English meaning</div>` :
+    `<div class="mcq-char" style="font-size:1.5rem">${w.eng}</div><div class="mcq-qtype">Choose the correct Chinese character</div>`;
+  const optionLabel = (o, i) => mcqType === 'char2eng' ? o.eng : o.char;
+  let optHtml = '';
+  mcqOptions.forEach((o, i) => {
+    let cls = 'mcq-opt';
+    if (mcqAnswered) {
+      cls += ' disabled';
+      if (i === mcqCorrectIdx) cls += ' correct';
+    }
+    optHtml += `<div class="${cls}" id="mopt${i}" onclick="answerMCQ(${i})">${optionLabel(o, i)}</div>`;
+  });
+  document.getElementById('mainContent').innerHTML = `
+    <div class="mcq-wrap">
+      <div class="mcq-score">
+        <span>✅ <span class="score-correct">${mcqScore.correct}</span></span>
+        <span>❌ <span class="score-wrong">${mcqScore.wrong}</span></span>
+        <span>Total: ${mcqScore.total}</span>
+      </div>
+      <div class="mcq-question">
+        ${question}
+        <button class="mcq-speak-btn" onclick="speak('${w.char}', 'zh-TW')">🔊</button>
+      </div>
+      <div class="mcq-options">${optHtml}</div>
+      ${mcqAnswered ? `
+        <div class="mcq-feedback ${lastMCQCorrect ? 'good' : 'bad'}">
+          ${lastMCQCorrect ? '🎉 Correct! ' + w.char + ' = ' + w.eng : '❌ Wrong. It was: ' + w.char + ' (' + w.eng + ')'}
+        </div>
+        <div style="text-align:center;font-size:0.88rem;color:var(--ink-mid);margin-bottom:12px">${w.example}</div>
+        <div style="text-align:center"><button class="btn btn-red" onclick="nextMCQ()">Next Question ▶</button></div>
+      ` : ''}
+    </div>`;
+}
+
+let lastMCQCorrect = false;
+function answerMCQ(i) {
+  if (mcqAnswered) return;
+  mcqAnswered = true;
+  lastMCQCorrect = (i === mcqCorrectIdx);
+  mcqScore.total++;
+  if (lastMCQCorrect) mcqScore.correct++; else mcqScore.wrong++;
+  document.getElementById('mopt' + i).classList.add(lastMCQCorrect ? 'correct' : 'wrong');
+  document.getElementById('mopt' + i).classList.add('disabled');
+  speak(mcqWord.char, 'zh-TW');
+  renderMCQ();
+}
+
+function nextMCQ() {
+  mcqAnswered = false;
+  renderMCQ();
+}
+
+// ============================================================
+// WRITE MODE
+// ============================================================
+let canvasDrawing = false;
+let canvasHistory = [];
+let canvas, ctx;
+
+let hwWriters = [];
+
+function renderWrite(autoSpeak) {
+  if (!currentWords.length) { document.getElementById('mainContent').innerHTML = '<p>No words.</p>'; return; }
+  hwWriters = [];
+  const w = currentWords[writeIndex];
+  const chars = w.char.split('');
+  const pct = Math.round((writeIndex / currentWords.length) * 100);
+
+  // Build one writer box per character
+  const charBoxes = chars.map((c, i) => `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <div style="font-size:0.9rem;color:var(--grey);">第${i+1}字</div>
+      <svg id="hzsvg-${i}" xmlns="http://www.w3.org/2000/svg" width="180" height="180" style="border:2px solid #e8e0d4;border-radius:10px;background:white;"></svg>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn btn-red btn-sm" onclick="hwAnimate(${i})">▶ Animate</button>
+        <button class="btn btn-blue btn-sm" onclick="hwQuiz(${i})">✏️ Practice</button>
+        <button class="btn btn-grey btn-sm" onclick="hwReset(${i})">↺ Reset</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="write-wrap">
+      <div class="stats-bar">
+        <div class="stat-chip">${writeIndex + 1} / ${currentWords.length}</div>
+        <div class="stat-chip">${chars.length} character${chars.length>1?'s':''} to practise</div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+      <div style="background:white;border-radius:var(--radius);box-shadow:var(--card-shadow);padding:20px 16px;text-align:center;margin-bottom:16px;">
+        <div style="font-size:3rem;font-weight:700;color:var(--red);letter-spacing:6px;margin-bottom:4px;font-family:'Microsoft YaHei',sans-serif;">${w.char}</div>
+        <div style="font-size:1rem;color:var(--blue);margin-bottom:4px;">${w.pinyin}</div>
+        <div style="font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:6px;">${w.eng}</div>
+        ${w.peiword ? `<div style="font-size:0.85rem;color:var(--grey);">配词：${w.peiword}</div>` : ''}
+        <div style="font-size:0.88rem;color:var(--ink-mid);margin-top:8px;padding-top:10px;border-top:1px solid #eee;line-height:1.7;">${w.example}</div>
+      </div>
+
+      <div style="font-size:0.85rem;color:var(--grey);text-align:center;margin-bottom:12px;">
+        ▶ Animate = watch stroke order &nbsp;|&nbsp; ✏️ Practice = trace it yourself
+      </div>
+
+      <div id="hwCharBoxes" style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+        ${charBoxes}
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-gold" onclick="speak(currentWords[writeIndex].char)">🔊 Hear Again</button>
+        <button class="btn btn-blue" onclick="speakWord(currentWords[writeIndex])">🔊 Full Phrase</button>
+        <button class="btn btn-red btn-sm" onclick="hwAnimateAll()">▶ Animate All</button>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-grey" onclick="writeNav(-1)">◀ Prev</button>
+        <button class="btn btn-red" onclick="writeNav(1)">Next ▶</button>
+      </div>
+    </div>`;
+
+  // Init Hanzi Writer for each character after DOM is ready
+  setTimeout(() => {
+    chars.forEach((c, i) => {
+      try {
+        const writer = HanziWriter.create('hzsvg-' + i, c, {
+          width: 180, height: 180,
+          padding: 10,
+          strokeColor: '#C0392B',
+          outlineColor: '#e8e0d4',
+          drawingColor: '#2980B9',
+          drawingWidth: 6,
+          showOutline: true,
+          showCharacter: false,
+          strokeAnimationSpeed: 0.8,
+          delayBetweenStrokes: 200,
+          onLoadCharDataSuccess: () => {
+            // Auto-animate on load
+            writer.animateCharacter();
+          },
+          onLoadCharDataError: () => {
+            document.getElementById('hzsvg-' + i).insertAdjacentHTML('afterend',
+              `<div style="color:var(--grey);font-size:0.8rem;text-align:center;">Stroke data not available for "${c}"</div>`);
+          }
+        });
+        hwWriters[i] = writer;
+      } catch(e) { console.warn('HanziWriter error:', e); }
+    });
+  }, 50);
+
+  if (autoSpeak) setTimeout(() => speak(w.char), 600);
+}
+
+function hwAnimate(i) { if (hwWriters[i]) hwWriters[i].animateCharacter(); }
+function hwAnimateAll() { hwWriters.forEach(w => w && w.animateCharacter()); }
+function hwQuiz(i) {
+  if (!hwWriters[i]) return;
+  hwWriters[i].quiz({
+    onMistake: (strokeData) => {},
+    onCorrectStroke: (strokeData) => {},
+    onComplete: (summaryData) => {
+      const msg = summaryData.totalMistakes === 0 ? '🎉 Perfect!' : `✅ Done! Mistakes: ${summaryData.totalMistakes}`;
+      const w = currentWords[writeIndex];
+      speak(w.char);
+      // Show brief feedback
+      const box = document.getElementById('hzsvg-' + i);
+      if (box) {
+        const fb = document.createElement('div');
+        fb.style.cssText = 'text-align:center;font-weight:700;color:var(--green);font-size:0.9rem;margin-top:4px;';
+        fb.textContent = msg;
+        box.parentNode.appendChild(fb);
+        setTimeout(() => fb.remove(), 2500);
+      }
+    }
+  });
+}
+function hwReset(i) { if (hwWriters[i]) { hwWriters[i].hideCharacter(); hwWriters[i].showOutline(); } }
+
+function writeNav(dir) {
+  writeIndex = (writeIndex + dir + currentWords.length) % currentWords.length;
+  renderWrite(true);
+}
+
+// ============================================================
+// RENDER DISPATCH
+// ============================================================
+function renderMode() {
+  if (currentMode === 'flashcard') renderFlashcard(true);
+  else if (currentMode === 'read') renderRead();
+  else if (currentMode === 'mcq') renderMCQ();
+  else if (currentMode === 'write') renderWrite(true);
+}
+
+init();
+</script>
+</body>
+</html>
